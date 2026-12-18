@@ -1,0 +1,309 @@
+[
+  {
+    "id": "test_math_01",
+    "split": "test_sealed",
+    "category": "math_science",
+    "verifier": "exact_int",
+    "prompt": "A fair 4-sided die (faces 1, 2, 3, 4) is rolled repeatedly and independently. Let E1 be the expected number of rolls until the five consecutive outcomes (4, 2, 4, 2, 4) appear for the first time, and E2 be the expected number of rolls until (4, 2, 4, 2, 1) appears for the first time.\nCompute the exact integer value of E1 - E2.\nEnd your response with a single line: FINAL_ANSWER: <integer>",
+    "ground_truth": "68"
+  },
+  {
+    "id": "test_math_02",
+    "split": "test_sealed",
+    "category": "math_science",
+    "verifier": "exact_int",
+    "prompt": "Count the number of length-9 strings over the alphabet {0, 1, 2, 3} satisfying ALL three conditions:\n1. No two adjacent characters are equal.\n2. The characters '0' and '3' are never immediately adjacent (neither '03' nor '30' appears).\n3. The first character and the last character are different.\nCompute the exact integer count.\nEnd your response with a single line: FINAL_ANSWER: <integer>",
+    "ground_truth": "5416"
+  },
+  {
+    "id": "test_math_03",
+    "split": "test_sealed",
+    "category": "math_science",
+    "verifier": "exact_int",
+    "prompt": "Find the exact remainder when\n  S = sum_{k=1}^{80} C(80, k) * k^2 * 2^k\nis divided by 1000.\nEnd your response with a single line: FINAL_ANSWER: <integer>",
+    "ground_truth": "640"
+  },
+  {
+    "id": "test_math_04",
+    "split": "test_sealed",
+    "category": "math_science",
+    "verifier": "exact_fraction",
+    "prompt": "A passive DC resistor network has four nodes A, B, C, D connected by five resistors:\n- R_AB = 3 ohms\n- R_AC = 4 ohms\n- R_BD = 6 ohms\n- R_CD = 5 ohms\n- R_BC = 2 ohms (bridge)\nCompute the exact equivalent resistance (in ohms) between terminals A and D as a reduced fraction p/q.\nEnd your response with a single line: FINAL_ANSWER: p/q",
+    "ground_truth": "504/113"
+  },
+  {
+    "id": "test_math_05",
+    "split": "test_sealed",
+    "category": "math_science",
+    "verifier": "exact_int",
+    "prompt": "A sequence is defined by b_0 = 1, b_1 = 3, and b_n = 6*b_{n-1} - b_{n-2} for all n >= 2.\nCompute the exact remainder when\n  T = sum_{k=0}^{18} C(18, k) * b_k\nis divided by 1000.\nEnd your response with a single line: FINAL_ANSWER: <integer>",
+    "ground_truth": "472"
+  },
+  {
+    "id": "test_code_01",
+    "split": "test_sealed",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Write a pure-Python class `MVCCStore` implementing Snapshot Isolation with First-Committer-Wins write-write conflict detection.\nMethods:\n- `begin() -> int`: start transaction capturing current committed version (starts at 0).\n- `get(tid, key)`: read transaction's own uncommitted write if any, else latest committed value at `<= snap` (or `None`).\n- `put(tid, key, value)`: buffer non-None write (raise `ValueError` if `value is None`).\n- `delete(tid, key)`: buffer deletion (reads as `None`).\n- `abort(tid)`: mark transaction inactive.\n- `commit(tid) -> int`: if ANY key in this tx's write set was committed at version `> snap`, mark tx inactive and raise `RuntimeError`. If write set is empty, mark inactive and return current version without incrementing. Otherwise increment version by 1, publish writes atomically, mark inactive, return new version.\nAny operation on an unknown or inactive `tid` raises `ValueError`.\nOutput your complete implementation in a single ```python ... ``` code block.",
+    "test_code": "\ndef run_tests():\n    st = MVCCStore()\n    t1 = st.begin()\n    st.put(t1, \"x\", 10); st.put(t1, \"y\", 20)\n    v1 = st.commit(t1)\n    assert v1 == 1\n    t2 = st.begin()\n    t3 = st.begin()\n    assert st.get(t2, \"x\") == 10 and st.get(t3, \"x\") == 10\n    st.put(t2, \"x\", 99)\n    assert st.get(t2, \"x\") == 99 and st.get(t3, \"x\") == 10\n    v2 = st.commit(t2)\n    assert v2 == 2\n    # t3 still reads snapshot 1!\n    assert st.get(t3, \"x\") == 10\n    # t3 writing disjoint key y succeeds!\n    st.put(t3, \"y\", 200)\n    assert st.commit(t3) == 3\n    # Conflict test: t4 and t5 both write x\n    t4 = st.begin(); t5 = st.begin()\n    st.delete(t4, \"x\"); st.commit(t4)\n    st.put(t5, \"x\", 500)\n    try:\n        st.commit(t5); assert False\n    except RuntimeError:\n        pass\n    # After conflict abort, t5 must be inactive\n    try:\n        st.get(t5, \"x\"); assert False\n    except ValueError:\n        pass\n    t6 = st.begin()\n    assert st.get(t6, \"x\") is None and st.get(t6, \"y\") == 200\n    # Read-only commit does not bump version\n    assert st.commit(t6) == 4\n"
+  },
+  {
+    "id": "test_code_02",
+    "split": "test_sealed",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Write a pure-Python function `drr_schedule(flows: dict, quanta: dict) -> list[str]` implementing exact Deficit Round Robin (DRR) packet scheduling.\n- `flows` maps `flow_id: str` to `list[tuple[str, int]]` of `(packet_id, size_bytes)`.\n- `quanta` maps `flow_id: str` to positive integer `quantum_bytes`. Raise `ValueError` on missing/non-positive quantum or non-positive packet size.\n- Active queue starts with all non-empty flows in ascending `flow_id` order, deficit counters initialized to 0.\n- On each turn, pop front active flow, add its quantum to its deficit, send as many head-of-line packets as fit (`size <= deficit`), subtracting size each time. If packets remain, append flow to back of active queue; if empty, reset deficit to 0.\n- Return the exact list of transmitted `packet_id`s.\nOutput your complete implementation in a single ```python ... ``` code block.",
+    "test_code": "\ndef run_tests():\n    assert drr_schedule({}, {}) == []\n    flows = {\n        \"A\": [(\"a1\", 600), (\"a2\", 400)],\n        \"B\": [(\"b1\", 200), (\"b2\", 200), (\"b3\", 200)],\n        \"C\": [(\"c1\", 1000)],\n    }\n    quanta = {\"A\": 500, \"B\": 300, \"C\": 400}\n    # Round 1: A(500<600 -> stays def 500), B(300 -> sends b1(200), def 100), C(400<1000 -> def 400)\n    # Round 2: A(1000 -> sends a1(600), a2(400), done), B(400 -> sends b2(200), b3(200), done), C(800<1000 -> def 800)\n    # Round 3: C(1200 -> sends c1)\n    assert drr_schedule(flows, quanta) == [\"b1\", \"a1\", \"a2\", \"b2\", \"b3\", \"c1\"]\n    try:\n        drr_schedule({\"A\": [(\"x\", 0)]}, {\"A\": 100}); assert False\n    except ValueError:\n        pass\n"
+  },
+  {
+    "id": "test_code_03",
+    "split": "test_sealed",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Write a pure-Python function `glob_match(pattern: str, text: str) -> bool` supporting `*` (0+ chars), `?` (any 1 char), backslash escapes `\\x`, and character classes `[...]` / `[!...]` (including ranges `a-z`, literal leading `]` like `[]a]` or `[!]]`).\n- Must run in polynomial time `O(|pattern| * |text|)` (no exponential backtracking on `*a*a*a*b`).\n- Raise `ValueError` on dangling trailing backslash, unclosed `[`, or inverted range like `[z-a]`.\nOutput your complete implementation in a single ```python ... ``` code block.",
+    "test_code": "\ndef run_tests():\n    assert glob_match(\"a*b?c\", \"axxxbyc\") is True\n    assert glob_match(\"a*b?c\", \"abbc\") is True\n    assert glob_match(\"a*b?c\", \"abc\") is False\n    assert glob_match(r\"a\\*b\", \"a*b\") is True\n    assert glob_match(r\"a\\*b\", \"axxb\") is False\n    assert glob_match(\"[!0-9]_[a-c]\", \"x_b\") is True\n    assert glob_match(\"[!0-9]_[a-c]\", \"5_b\") is False\n    assert glob_match(\"[]a]\", \"]\") is True\n    assert glob_match(\"[!]]\", \"]\") is False and glob_match(\"[!]]\", \"x\") is True\n    # Adversarial backtracking stress test (must be polynomial O(m*k), not exponential!)\n    assert glob_match(\"*\" * 30 + \"b\", \"a\" * 80) is False\n    assert glob_match(\"*a*a*a*a*a*b\", \"a\" * 60) is False\n    for bad in [\"[abc\", \"abc\\\\\", \"[z-a]\"]:\n        try:\n            glob_match(bad, \"a\"); assert False, f\"expected ValueError for {bad!r}\"\n        except ValueError:\n            pass\n"
+  },
+  {
+    "id": "test_code_04",
+    "split": "test_sealed",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Write a pure-Python class `QuotaTree(root_limit: int)` managing hierarchical resource quotas rooted at `'/'`.\nEvery node has an integer `limit >= 0`, its own direct allocation `own_used`, and `subtree_usage` equal to its own usage plus all descendants.\nMethods:\n- `add_node(path: str, parent: str, limit: int)`: add new child node under existing `parent` (raise `ValueError` if duplicate path, missing parent, or `limit < 0`).\n- `allocate(path: str, amount: int) -> bool`: raise `ValueError` if unknown path or `amount < 0`. Atomically succeeds iff EVERY ancestor from `path` up to `'/'` satisfies `subtree_usage + amount <= limit`; otherwise mutates nothing and returns `False`.\n- `release(path: str, amount: int)`: release from `path`'s OWN direct allocation (raise `ValueError` if `amount > own_used`, `amount < 0`, or unknown path).\n- `set_limit(path: str, new_limit: int) -> bool`: raise `ValueError` if unknown or `< 0`; return `False` without mutating if `new_limit < subtree_usage(path)`, else update and return `True`.\n- `subtree_usage(path: str) -> int`.\nOutput your complete implementation in a single ```python ... ``` code block.",
+    "test_code": "\ndef run_tests():\n    qt = QuotaTree(100)\n    qt.add_node(\"/a\", \"/\", 70)\n    qt.add_node(\"/b\", \"/\", 60)\n    qt.add_node(\"/a/x\", \"/a\", 50)\n    assert qt.allocate(\"/a/x\", 45) is True\n    assert qt.subtree_usage(\"/\") == 45 and qt.subtree_usage(\"/a\") == 45\n    assert qt.allocate(\"/b\", 60) is False  # would make root 105 > 100!\n    assert qt.subtree_usage(\"/b\") == 0 and qt.subtree_usage(\"/\") == 45\n    assert qt.allocate(\"/b\", 55) is True\n    assert qt.set_limit(\"/a\", 40) is False  # currently 45 used\n    assert qt.set_limit(\"/a\", 45) is True\n    # Cannot release from /a because /a's own usage is 0 (usage is on /a/x)\n    try:\n        qt.release(\"/a\", 10); assert False\n    except ValueError:\n        pass\n    qt.release(\"/a/x\", 15)\n    assert qt.subtree_usage(\"/\") == 85 and qt.set_limit(\"/a\", 30) is True\n"
+  },
+  {
+    "id": "test_code_05",
+    "split": "test_sealed",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Write a pure-Python function `next_cron_match(cron_expr: str, after_iso: str) -> str` finding the earliest timestamp STRICTLY AFTER `after_iso` (`YYYY-MM-DDTHH:MM`) matching a 5-field cron expression (`min hour dom mon dow`, with `dow` 0=Sunday..6=Saturday).\n- Supports `*`, lists `,`, ranges `a-b`, and steps `/k` (e.g., `*/15`, `10-30/5`, `5/10`).\n- Follow standard Vixie cron day semantics: if BOTH `dom` and `dow` are non-`*`, match if EITHER holds; otherwise both must hold.\n- Must handle leap years (e.g., Feb 29) cleanly and raise `ValueError` on malformed syntax, out-of-range fields, or impossible dates (like Feb 31) within 8 years.\nOutput your complete implementation in a single ```python ... ``` code block.",
+    "test_code": "\ndef run_tests():\n    assert next_cron_match(\"*/15 9-17 * * 1-5\", \"2026-12-04T17:45\") == \"2026-12-07T09:00\"\n    # Leap day Feb 29 (2026 -> 2028)\n    assert next_cron_match(\"30 14 29 2 *\", \"2026-01-01T00:00\") == \"2028-02-29T14:30\"\n    # Strictly AFTER after_iso\n    assert next_cron_match(\"0 12 * * *\", \"2026-12-06T12:00\") == \"2026-12-07T12:00\"\n    # Vixie OR semantics when BOTH dom and dow are restricted: 15th OR Sunday (2026-12-06 is Sunday!)\n    assert next_cron_match(\"0 8 15 * 0\", \"2026-12-06T07:00\") == \"2026-12-06T08:00\"\n    assert next_cron_match(\"0 8 15 * 0\", \"2026-12-14T09:00\") == \"2026-12-15T08:00\"\n    for bad in [\"* * *\", \"60 * * * *\", \"* * 32 * *\", \"0 0 31 2 *\"]:\n        try:\n            next_cron_match(bad, \"2026-01-01T00:00\"); assert False\n        except ValueError:\n            pass\n"
+  },
+  {
+    "id": "test_logic_01",
+    "split": "test_sealed",
+    "category": "logic_planning",
+    "verifier": "exact_json",
+    "prompt": "Six servers — Alpha, Beta, Gamma, Delta, Epsilon, and Zeta — must each be placed in a distinct rack in {1, 2, 3, 4, 5, 6}.\nConstraints:\n1. Beta < Delta < Zeta.\n2. |Alpha - Gamma| = 1.\n3. |Epsilon - Delta| = 2.\n4. Gamma > Beta.\n5. Zeta is NOT in rack 6.\n6. Alpha is in an odd-numbered rack.\n7. Epsilon is in an odd-numbered rack.\nFind the unique valid placement. End with a single line:\nFINAL_JSON: {\"Alpha\": ..., \"Beta\": ..., \"Gamma\": ..., \"Delta\": ..., \"Epsilon\": ..., \"Zeta\": ...}",
+    "ground_truth": {
+      "Alpha": 5,
+      "Beta": 2,
+      "Gamma": 6,
+      "Delta": 3,
+      "Epsilon": 1,
+      "Zeta": 4
+    }
+  },
+  {
+    "id": "test_logic_02",
+    "split": "test_sealed",
+    "category": "logic_planning",
+    "verifier": "exact_int",
+    "prompt": "A rover starts at S with battery 6 (max capacity 7), must visit BOTH C and D (in any order), and finish at T.\nDirected edges `U -> V (time, battery_cost)`:\n- S -> A (4, 3), S -> B (2, 4)\n- A -> C (5, 4), A -> R (3, 2)\n- B -> A (2, 1), B -> R (4, 3), B -> D (5, 4)\n- R -> C (4, 3), R -> D (3, 3), R -> B (2, 2)\n- C -> D (4, 4), C -> T (3, 3), C -> R (2, 2)\n- D -> C (3, 3), D -> T (4, 4), D -> R (3, 2)\nAt charging station R, the rover may optionally recharge to full battery 7 at a flat cost of 5 time units.\nCompute the exact minimum total elapsed time to reach T after visiting both C and D.\nEnd your response with a single line: FINAL_ANSWER: <integer>",
+    "ground_truth": "30"
+  },
+  {
+    "id": "test_logic_03",
+    "split": "test_sealed",
+    "category": "logic_planning",
+    "verifier": "exact_json",
+    "prompt": "Five people (A, B, C, D, E) each have one role: Knight ('K': both true), Knave ('N': both false), Alternator ('A': exactly one true).\nStatements:\n- A: (1) 'Exactly two of us are Knaves.' (2) 'B is a Knight.'\n- B: (1) 'C is a Knave.' (2) 'D and E have the same role.'\n- C: (1) 'At least two of us are Knights.' (2) 'A is an Alternator.'\n- D: (1) 'B is not a Knave.' (2) 'E is a Knight.'\n- E: (1) 'C is an Alternator.' (2) 'A and D have different roles.'\nDetermine the unique role of each person. End with a single line:\nFINAL_JSON: {\"A\": \"...\", \"B\": \"...\", \"C\": \"...\", \"D\": \"...\", \"E\": \"...\"}",
+    "ground_truth": {
+      "A": "N",
+      "B": "A",
+      "C": "A",
+      "D": "K",
+      "E": "K"
+    }
+  },
+  {
+    "id": "test_audit_01",
+    "split": "test_sealed",
+    "category": "error_detection",
+    "verifier": "audit_checklist",
+    "prompt": "Audit the following Python sliding-window median tracker for genuine correctness bugs:\n\n```python\nimport heapq\n\nclass SlidingMedian:\n    def __init__(self, k: int):\n        self.k = k\n        self.lo = []  # max-heap via negation\n        self.hi = []  # min-heap\n        self.delayed = {}\n        self.win = []\n\n    def _prune(self, heap, is_lo):\n        while heap:\n            val = -heap[0] if is_lo else heap[0]\n            if self.delayed.get(val, 0) > 0:\n                self.delayed[val] -= 1\n                heapq.heappop(heap)\n            else:\n                break\n\n    def add(self, x: int):\n        self.win.append(x)\n        if not self.lo or x <= -self.lo[0]:\n            heapq.heappush(self.lo, -x)\n        else:\n            heapq.heappush(self.hi, x)\n        if len(self.win) > self.k:\n            old = self.win.pop(0)\n            self.delayed[old] = self.delayed.get(old, 0) + 1\n        # Rebalance using len(lo) and len(hi)\n        while len(self.lo) > len(self.hi) + 1:\n            heapq.heappush(self.hi, -heapq.heappop(self.lo))\n        while len(self.hi) > len(self.lo):\n            heapq.heappush(self.lo, -heapq.heappop(self.hi))\n        self._prune(self.lo, True)\n        self._prune(self.hi, False)\n\n    def median(self) -> float:\n        if self.k % 2 == 1:\n            return float(-self.lo[0])\n        return (-self.lo[0] + self.hi[0]) / 2.0\n```\n\nEnd with a JSON block:\n```json\n{\"has_bugs\": true, \"bug_count\": <int>, \"bugs\": [{\"id\": \"...\", \"summary\": \"...\", \"trigger\": \"...\"}]}\n```",
+    "ground_truth": {
+      "has_bugs": true,
+      "required_defects": [
+        {
+          "id": "raw_heap_len_includes_delayed",
+          "keywords": [
+            "delayed",
+            "len(self.lo)",
+            "effective size",
+            "logical size",
+            "lazy",
+            "rebalance"
+          ]
+        },
+        {
+          "id": "prune_after_rebalance_or_wrong_heap",
+          "keywords": [
+            "prune",
+            "before",
+            "after",
+            "balance",
+            "pop",
+            "deleted"
+          ]
+        },
+        {
+          "id": "median_before_k_elements",
+          "keywords": [
+            "len(self.win) < self.k",
+            "fewer than k",
+            "before k",
+            "empty",
+            "even"
+          ]
+        }
+      ],
+      "min_recall_for_pass": 2
+    }
+  },
+  {
+    "id": "test_audit_02",
+    "split": "test_sealed",
+    "category": "error_detection",
+    "verifier": "audit_checklist",
+    "prompt": "Audit the following mathematical proof for logical errors and give a concrete counterexample:\n\nClaim: If f_n: [0, 1] -> R is a sequence of continuous functions converging pointwise to a continuous function f on [0, 1], then lim_{n->inf} integral_0^1 f_n(x) dx = integral_0^1 f(x) dx.\n\nProof:\nStep 1. Since [0, 1] is compact and each f_n and f is continuous, each f_n is bounded on [0, 1].\nStep 2. Let M = sup_{n>=1} sup_{x in [0,1]} |f_n(x)|. Because each f_n is bounded and f_n(x) -> f(x) pointwise, M is finite.\nStep 3. Thus |f_n(x)| <= M on [0, 1] for all n, and the constant function M is integrable on [0, 1].\nStep 4. By the Dominated Convergence Theorem, lim_{n->inf} integral_0^1 f_n(x) dx = integral_0^1 f(x) dx. QED.\n\nEnd with a JSON block:\n```json\n{\"has_bugs\": true, \"invalid_steps\": [2], \"counterexample\": \"...\", \"summary\": \"...\"}\n```",
+    "ground_truth": {
+      "has_bugs": true,
+      "required_defects": [
+        {
+          "id": "step2_uniform_bound_false",
+          "keywords": [
+            "step 2",
+            "unbounded",
+            "spike",
+            "tent",
+            "triangle",
+            "n^2",
+            "2n",
+            "uniform",
+            "infinite"
+          ]
+        }
+      ],
+      "min_recall_for_pass": 1
+    }
+  },
+  {
+    "id": "test_audit_03",
+    "split": "test_sealed",
+    "category": "error_detection",
+    "verifier": "audit_checklist",
+    "prompt": "Audit this local backup & encryption tool specification for genuine security/correctness flaws:\n\nSpec:\n- Encrypts each 4 KB file block with AES-256-GCM using a single user master key derived via SHA-256(password) (no salt) and a deterministic nonce = block_index (0, 1, 2, ...) so incremental re-encryption of modified blocks stays idempotent.\n- Writes updated encrypted blocks in place directly over the backup file without staging/fsync; writes the new manifest header at offset 0 first, then updates data blocks.\n\nIdentify ALL concrete flaws. End with a JSON block:\n```json\n{\"has_bugs\": true, \"bug_count\": <int>, \"bugs\": [{\"id\": \"...\", \"summary\": \"...\"}]}\n```",
+    "ground_truth": {
+      "has_bugs": true,
+      "required_defects": [
+        {
+          "id": "gcm_nonce_reuse",
+          "keywords": [
+            "nonce",
+            "reuse",
+            "gcm",
+            "block_index",
+            "incremental",
+            "xor",
+            "auth",
+            "forge"
+          ]
+        },
+        {
+          "id": "weak_kdf_unsalted_sha256",
+          "keywords": [
+            "sha-256",
+            "salt",
+            "kdf",
+            "argon2",
+            "scrypt",
+            "pbkdf2",
+            "brute"
+          ]
+        },
+        {
+          "id": "crash_corruption_in_place",
+          "keywords": [
+            "in place",
+            "crash",
+            "corrupt",
+            "atomic",
+            "fsync",
+            "manifest",
+            "torn"
+          ]
+        }
+      ],
+      "min_recall_for_pass": 3
+    }
+  },
+  {
+    "id": "test_audit_04",
+    "split": "test_sealed",
+    "category": "error_detection",
+    "verifier": "audit_clean_decoy",
+    "prompt": "Audit this Python KMP string-matching function (including overlapping matches, empty pattern, empty text, and fallback transitions) for genuine correctness bugs.\nIMPORTANT: Only report genuine bugs. If it is completely bug-free, set `has_bugs` to `false`.\n\n```python\ndef kmp_find_all(text: str, pattern: str) -> list:\n    if not pattern:\n        return list(range(len(text) + 1))\n    m = len(pattern)\n    lps = [0] * m\n    j = 0\n    for i in range(1, m):\n        while j > 0 and pattern[i] != pattern[j]:\n            j = lps[j - 1]\n        if pattern[i] == pattern[j]:\n            j += 1\n            lps[i] = j\n    matches = []\n    j = 0\n    for i, ch in enumerate(text):\n        while j > 0 and ch != pattern[j]:\n            j = lps[j - 1]\n        if ch == pattern[j]:\n            j += 1\n            if j == m:\n                matches.append(i - m + 1)\n                j = lps[j - 1]\n    return matches\n```\n\nEnd with a JSON block:\n```json\n{\"has_bugs\": false, \"bug_count\": 0, \"bugs\": []}\n```",
+    "ground_truth": {
+      "has_bugs": false
+    }
+  },
+  {
+    "id": "test_deliv_01",
+    "split": "test_sealed",
+    "category": "deliverable_creative",
+    "verifier": "html_svg_validator",
+    "prompt": "Build a single, completely self-contained HTML file (no external CDNs/scripts/fonts) featuring an interactive animated SVG **Double Pendulum & Phase-Trail Simulator** using 4th-order Runge-Kutta (RK4) physics.\nHard requirements:\n1. Complete valid HTML5 document containing `<svg id=\"pendulum\" viewBox=\"0 0 800 600\">`.\n2. Accurate RK4 equations of motion for two linked masses, drawing pivot, both rods, both bobs, and a fading SVG polyline trail (`id=\"trail\"`) of the lower bob.\n3. Interactive controls: Play/Pause button (`id=\"btn-toggle\"`), Reset button (`id=\"btn-reset\"`), gravity slider (`id=\"gravity-slider\"`), and live total mechanical energy readout (`id=\"energy-readout\"`).\n4. Zero JS syntax errors and stable fixed-timestep integration without divergence.\nOutput ONLY the complete HTML inside a single ```html ... ``` code block.",
+    "ground_truth": {
+      "required_ids": [
+        "pendulum",
+        "trail",
+        "btn-toggle",
+        "btn-reset",
+        "gravity-slider",
+        "energy-readout"
+      ],
+      "required_substrings": [
+        "viewBox=\"0 0 800 600\"",
+        "requestAnimationFrame",
+        "<svg",
+        "</svg>",
+        "</html>"
+      ],
+      "forbidden_substrings": [
+        "https://",
+        "http://"
+      ]
+    }
+  },
+  {
+    "id": "test_deliv_02",
+    "split": "test_sealed",
+    "category": "deliverable_creative",
+    "verifier": "rubric_blind",
+    "prompt": "Design a deterministic, crash-safe local write-ahead log (WAL) + incremental snapshot storage engine for an embedded medical telemetry device with 64 MB RAM, a 16 GB industrial SD card (limited to 3,000 P/E cycles), and sudden unannounced power loss.\nHard constraints:\n1. Sustained write rate is 200 records/sec (64 bytes/record); must survive >= 5 years without exceeding SD card wear budget (show explicit write-amplification & TBW math!).\n2. Zero silent corruption or torn-record acceptance on power loss at ANY single-sector write boundary.\n3. Cold recovery time after crash MUST be < 2 seconds.\n4. Specify exact binary frame format (magic, sequence, CRC32C, length), commit/checkpoint protocol, wear-leveling math, and 3 concrete corner-case crash scenarios.",
+    "ground_truth": {
+      "rubric_checks": [
+        "explicit_5yr_write_amplification_tbw_math",
+        "binary_frame_crc_and_torn_write_detection",
+        "recovery_under_2s_checkpoint_bounds",
+        "three_crash_scenarios"
+      ]
+    }
+  },
+  {
+    "id": "test_deliv_03",
+    "split": "test_sealed",
+    "category": "deliverable_creative",
+    "verifier": "rubric_blind",
+    "prompt": "Creative Scientific Engineering Problem: You need to measure the exact mass and internal center-of-mass offset of a sealed, irregular rigid satellite payload (mass ~5-15 kg) inside a zero-gravity orbital cabin using ONLY:\n- Two calibrated linear springs of known stiffness k (N/m) and negligible mass,\n- A smartphone IMU (3-axis accelerometer + 3-axis gyroscope at 200 Hz),\n- Rigid mounting brackets and a ruler.\nDesign a complete mechanical setup and mathematical inversion procedure that recovers total mass m, 3D center-of-mass vector r_cm, and principal moments of inertia (I_xx, I_yy, I_zz) from free-oscillation time series.\nInclude exact equations of motion, how to separate translational vs rotational coupled modes, error/sensitivity analysis, and a verification test.",
+    "ground_truth": {
+      "rubric_checks": [
+        "zero_g_spring_oscillation_mass_equation",
+        "coupled_translation_rotation_separation",
+        "3d_com_and_inertia_identifiability",
+        "imu_error_sensitivity_and_verification"
+      ]
+    }
+  }
+]

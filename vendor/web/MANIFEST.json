@@ -1,0 +1,16 @@
+{
+ "source": "registry.npmjs.org tarballs, sha512 checked against the registry before extraction",
+ "packages": {
+  "three": "0.187.0",
+  "chart.js": "4.6.3",
+  "d3": "7.9.2",
+  "matter-js": "0.20.0"
+ },
+ "files": {
+  "chart.js": "aa7281a46b2bee72d57d87f710ff7d4e085b6c44681b0eb79556dd2513c96ea8",
+  "d3.js": "912111098ea99503a6f4967361d2bbdc9dbf58cf9c678c8e27e5b02d1a07f0c1",
+  "matter.js": "72d30be0f579eb02ce1e0b6f9d359a4f392e6837e5a26ba8be5dbee7f88e24ae",
+  "three-orbit-controls.js": "d8cfe9cba9b8a308eaf3a1ac00e629bd800ac9d9d4653b2d957552c28dd74b39",
+  "three.js": "9aa996a2fac7112c0556ace7933194147eeea31f03a6ce0f39f05c17dfb2fc03"
+ }
+}

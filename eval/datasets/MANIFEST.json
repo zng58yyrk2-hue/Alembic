@@ -1,0 +1,28 @@
+{
+  "dev_v1.json": {
+    "count": 20,
+    "sha256": "9e7cc4f82273f03eba0fd65c30c9d97cd7f29a10a59172f75f6eae458d3b19cb"
+  },
+  "test_v1_sealed.json": {
+    "count": 20,
+    "sha256": "e0362eb799d2cb1056809d274728fcadc2e0f8caa9e6ffc5cae4fe9e27721b9e",
+    "sealed": true
+  },
+  "dev_v2.json": {
+    "count": 26,
+    "sha256": "733237a41fa57a5725c83aaf3c5ed387d4c3308abf614ad13ad550c5b1379405"
+  },
+  "test_v2_sealed.json": {
+    "count": 26,
+    "sha256": "9289c034fbb49d2dffdc2d579ee1a462362c7b56cada66986c0e78e4a1b64bd4",
+    "sealed": true
+  },
+  "dev_v3_main.json": {
+    "count": 24,
+    "sha256": "e164d8c64dc212235dac0626679ee52c4584def97f712d4e4acf2091facff1d8"
+  },
+  "dev_v3_confirm.json": {
+    "count": 6,
+    "sha256": "25709eca1fd940d1721fefb9505d8662f72e8719705c42cea17d9b6f6cb789d7"
+  }
+}

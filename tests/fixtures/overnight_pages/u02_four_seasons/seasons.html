@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Seasons — an animated SVG story</title>
+<style>
+  :root{
+    --ink:#eaf0f8;
+    --muted:#93a1b5;
+    --line:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    padding:28px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(1100px 620px at 50% -12%, #1d2634 0%, #0d1117 62%, #090c11 100%);
+    color:var(--ink);
+    font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{width:min(980px,100%)}
+  @media (max-height:780px){ .stage{width:min(780px,100%)} }
+
+  header{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:16px; margin:0 6px 14px;
+  }
+  h1{
+    margin:0; font-size:15px; font-weight:700;
+    letter-spacing:.22em; text-transform:uppercase; color:#cfd9e8;
+  }
+  .sub{margin:0; font-size:12.5px; color:var(--muted); letter-spacing:.04em}
+
+  .frame{
+    position:relative;
+    border-radius:20px;
+    overflow:hidden;
+    background:#0b0e13;
+    box-shadow:0 30px 70px rgba(0,0,0,.6), 0 0 0 1px var(--line) inset;
+  }
+  svg#story{display:block; width:100%; height:auto; aspect-ratio:960/600}
+  .scene{opacity:0}
+
+  /* legibility scrim over the bright snow/sky at the bottom */
+  .scrim{
+    position:absolute; left:0; right:0; bottom:0; height:170px;
+    pointer-events:none;
+    background:linear-gradient(to top, rgba(6,10,16,.62) 0%, rgba(6,10,16,.28) 45%, rgba(6,10,16,0) 100%);
+  }
+
+  /* caption */
+  .caption{
+    position:absolute; left:26px; bottom:52px; max-width:60%;
+    pointer-events:none;
+  }
+  #scene-title{
+    display:block;
+    font-size:clamp(24px,3.6vw,38px);
+    font-weight:700; letter-spacing:.01em; line-height:1.1;
+    color:#fff;
+    text-shadow:0 2px 18px rgba(0,0,0,.65), 0 1px 2px rgba(0,0,0,.5);
+  }
+  #scene-sub{
+    display:block; margin-top:4px;
+    font-size:clamp(12px,1.5vw,15px); color:rgba(255,255,255,.86);
+    text-shadow:0 1px 10px rgba(0,0,0,.7);
+  }
+
+  /* controls */
+  .controls{
+    position:absolute; right:20px; bottom:46px;
+    display:flex; align-items:center; gap:12px;
+  }
+  button#toggle{
+    appearance:none; cursor:pointer;
+    font:inherit; font-size:13.5px; font-weight:600; letter-spacing:.06em;
+    color:#0d1117; background:#eef3fa;
+    border:0; border-radius:999px; padding:9px 18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.4);
+    transition:transform .12s ease, background .2s ease;
+  }
+  button#toggle:hover{background:#fff; transform:translateY(-1px)}
+  button#toggle:active{transform:translateY(0)}
+  button#toggle:focus-visible{outline:2px solid #7dd3fc; outline-offset:3px}
+  button#toggle.is-paused{background:#ffd479}
+
+  .dots{display:flex; gap:6px}
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:rgba(255,255,255,.32);
+    transition:width .25s ease, background .25s ease;
+  }
+  .dot.on{width:20px; border-radius:5px; background:#fff}
+
+  .progress{
+    position:absolute; left:0; right:0; bottom:0; height:4px;
+    background:rgba(255,255,255,.14);
+  }
+  #bar{
+    height:100%; width:0;
+    background:linear-gradient(90deg,#8ee6a1,#ffd76a,#f0913f,#dbeafe);
+  }
+  .hint{margin:12px 6px 0; font-size:12px; color:var(--muted)}
+  kbd{
+    font:inherit; font-size:11px; padding:1px 6px; border-radius:5px;
+    background:rgba(255,255,255,.09); border:1px solid var(--line); color:#c9d4e4;
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <header>
+    <h1>Four Seasons</h1>
+    <p class="sub">16-second loop &middot; 4 seconds each &middot; cross-fading scenes</p>
+  </header>
+
+  <div class="frame">
+    <svg id="story" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice"
+         role="img" aria-label="An animated story of the four seasons">
+      <defs>
+        <!-- shared -->
+        <radialGradient id="sunSoft" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff8d0" stop-opacity=".95"/>
+          <stop offset="55%" stop-color="#ffeaa0" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#ffeaa0" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sunCore" cx="42%" cy="38%" r="65%">
+          <stop offset="0%" stop-color="#fffbe0"/>
+          <stop offset="60%" stop-color="#ffe066"/>
+          <stop offset="100%" stop-color="#ffb62e"/>
+        </radialGradient>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#eaf3ff" stop-opacity=".55"/>
+          <stop offset="100%" stop-color="#eaf3ff" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- spring -->
+        <linearGradient id="skySpring" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9fd8f6"/>
+          <stop offset="55%" stop-color="#cdeafb"/>
+          <stop offset="100%" stop-color="#f2fbff"/>
+        </linearGradient>
+
+        <!-- summer -->
+        <linearGradient id="skySummer" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1f9ad6"/>
+          <stop offset="45%" stop-color="#63c3ec"/>
+          <stop offset="78%" stop-color="#bde9fa"/>
+          <stop offset="100%" stop-color="#ffe9b0"/>
+        </linearGradient>
+        <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7fd8f0"/>
+          <stop offset="45%" stop-color="#2f9fd4"/>
+          <stop offset="100%" stop-color="#125e93"/>
+        </linearGradient>
+        <radialGradient id="sunGlowBig" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6c2" stop-opacity=".85"/>
+          <stop offset="45%" stop-color="#ffe27a" stop-opacity=".30"/>
+          <stop offset="100%" stop-color="#ffe27a" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- autumn -->
+        <linearGradient id="skyAutumn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8fb4cf"/>
+          <stop offset="48%" stop-color="#e7c79b"/>
+          <stop offset="100%" stop-color="#f6dcae"/>
+        </linearGradient>
+        <linearGradient id="autumnGround" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c98a45"/>
+          <stop offset="100%" stop-color="#8d5a2b"/>
+        </linearGradient>
+
+        <!-- winter -->
+        <linearGradient id="skyWinter" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#122a47"/>
+          <stop offset="55%" stop-color="#2f5b83"/>
+          <stop offset="100%" stop-color="#8db4cd"/>
+        </linearGradient>
+        <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#cfe0ef"/>
+        </linearGradient>
+        <linearGradient id="cabinWood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8a5a37"/>
+          <stop offset="100%" stop-color="#5f3a22"/>
+        </linearGradient>
+        <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd27a" stop-opacity=".85"/>
+          <stop offset="100%" stop-color="#ffd27a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- ══════════ SCENE 1 · SPRING — blossoming tree ══════════ -->
+      <g id="scene-spring" class="scene">
+        <rect width="960" height="600" fill="url(#skySpring)"/>
+        <circle cx="792" cy="104" r="130" fill="url(#sunSoft)"/>
+        <circle cx="792" cy="104" r="40" fill="#fff9d6"/>
+
+        <path d="M0 366 C 120 318 236 352 344 364 C 470 378 566 328 692 338 C 802 346 890 370 960 358 L960 600 L0 600 Z"
+              fill="#a9dc9a" opacity=".9"/>
+        <path d="M0 412 C 150 378 302 406 470 410 C 640 414 800 390 960 402 L960 600 L0 600 Z"
+              fill="#8ccf76"/>
+        <path d="M0 460 C 180 436 360 460 540 464 C 720 468 850 450 960 458 L960 600 L0 600 Z"
+              fill="#6fbb5c"/>
+
+        <!-- bare branches -->
+        <g fill="none" stroke="#6d4a33" stroke-linecap="round">
+          <path d="M300 478 C 297 430 292 398 296 366" stroke-width="17"/>
+          <path d="M299 392 C 278 366 256 348 232 330" stroke-width="8"/>
+          <path d="M300 384 C 324 358 344 342 368 322" stroke-width="8"/>
+          <path d="M299 378 C 297 348 299 320 300 292" stroke-width="7"/>
+          <path d="M262 352 C 250 336 246 322 244 306" stroke-width="4"/>
+          <path d="M336 348 C 350 334 358 322 362 306" stroke-width="4"/>
+          <path d="M299 330 C 286 316 280 304 276 288" stroke-width="4"/>
+          <path d="M300 322 C 312 308 320 296 326 282" stroke-width="4"/>
+        </g>
+        <ellipse cx="300" cy="480" rx="66" ry="12" fill="#4f9a44" opacity=".45"/>
+
+        <!-- blossoms + petals are generated by script -->
+        <g id="spring-blossoms"></g>
+        <g id="spring-petals"></g>
+
+        <!-- grass tufts -->
+        <g stroke="#57a746" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85">
+          <path d="M96 512 C 92 498 90 490 84 480"/>
+          <path d="M104 512 C 106 498 110 490 116 482"/>
+          <path d="M700 528 C 696 514 694 506 688 496"/>
+          <path d="M710 528 C 714 514 718 506 724 498"/>
+          <path d="M470 546 C 466 532 464 524 458 514"/>
+          <path d="M480 546 C 484 532 488 524 494 516"/>
+        </g>
+      </g>
+
+      <!-- ══════════ SCENE 2 · SUMMER — bright sun over a lake ══════════ -->
+      <g id="scene-summer" class="scene">
+        <rect width="960" height="600" fill="url(#skySummer)"/>
+
+        <circle cx="700" cy="146" r="200" fill="url(#sunGlowBig)"/>
+        <g id="summer-rays" transform="translate(700,146)"></g>
+        <circle cx="700" cy="146" r="58" fill="url(#sunCore)"/>
+
+        <!-- clouds -->
+        <g fill="#ffffff" opacity=".8">
+          <g id="cloud-a">
+            <ellipse cx="180" cy="120" rx="62" ry="24"/>
+            <ellipse cx="222" cy="106" rx="42" ry="26"/>
+            <ellipse cx="142" cy="112" rx="34" ry="18"/>
+          </g>
+          <g id="cloud-b" opacity=".7">
+            <ellipse cx="470" cy="78" rx="52" ry="18"/>
+            <ellipse cx="502" cy="68" rx="32" ry="19"/>
+          </g>
+        </g>
+
+        <!-- hills -->
+        <path d="M0 356 C 130 306 250 340 372 350 C 500 360 600 316 720 328 C 830 338 900 356 960 348 L960 430 L0 430 Z"
+              fill="#4f9e5f" opacity=".95"/>
+        <path d="M0 384 C 160 356 320 382 500 384 C 680 386 820 364 960 376 L960 430 L0 430 Z"
+              fill="#3d8a51"/>
+
+        <!-- lake -->
+        <path d="M0 400 C 160 390 320 408 500 404 C 680 400 820 388 960 398 L960 600 L0 600 Z"
+              fill="url(#lakeGrad)"/>
+        <path d="M0 400 C 160 390 320 408 500 404 C 680 400 820 388 960 398"
+              fill="none" stroke="#d9f4ff" stroke-width="3" opacity=".55"/>
+
+        <g id="summer-shimmer"></g>
+        <g id="summer-glint"></g>
+
+        <!-- reeds -->
+        <g id="summer-reeds"></g>
+
+        <!-- birds -->
+        <g id="summer-birds" fill="none" stroke="#2b4a63" stroke-width="3" stroke-linecap="round"></g>
+      </g>
+
+      <!-- ══════════ SCENE 3 · AUTUMN — falling leaves ══════════ -->
+      <g id="scene-autumn" class="scene">
+        <rect width="960" height="600" fill="url(#skyAutumn)"/>
+        <circle cx="196" cy="140" r="120" fill="url(#sunSoft)" opacity=".8"/>
+        <circle cx="196" cy="140" r="36" fill="#fff3cf"/>
+
+        <path d="M0 372 C 140 330 260 360 380 368 C 520 378 620 336 740 346 C 850 355 910 372 960 364 L960 600 L0 600 Z"
+              fill="#b98a52" opacity=".75"/>
+        <path d="M0 420 C 170 392 340 416 520 418 C 700 420 830 400 960 410 L960 600 L0 600 Z"
+              fill="url(#autumnGround)"/>
+        <path d="M0 470 C 200 448 400 470 600 472 C 780 474 880 458 960 464 L960 600 L0 600 Z"
+              fill="#7d4d24"/>
+
+        <!-- tree -->
+        <g id="autumn-tree">
+          <g fill="none" stroke="#5b3a26" stroke-linecap="round">
+            <path d="M640 486 C 636 436 632 404 636 372" stroke-width="18"/>
+            <path d="M638 396 C 616 370 596 352 574 336" stroke-width="8"/>
+            <path d="M638 388 C 662 362 682 346 706 328" stroke-width="8"/>
+            <path d="M637 382 C 636 352 638 326 640 300" stroke-width="7"/>
+            <path d="M600 356 C 588 340 584 328 582 314" stroke-width="4"/>
+            <path d="M676 352 C 690 338 698 326 702 312" stroke-width="4"/>
+          </g>
+          <ellipse cx="640" cy="488" rx="70" ry="12" fill="#5f3a1c" opacity=".4"/>
+        </g>
+        <g id="autumn-canopy"></g>
+        <g id="autumn-groundleaves"></g>
+        <g id="autumn-leaves"></g>
+      </g>
+
+      <!-- ══════════ SCENE 4 · WINTER — snowfall over a cabin ══════════ -->
+      <g id="scene-winter" class="scene">
+        <rect width="960" height="600" fill="url(#skyWinter)"/>
+        <g id="winter-stars"></g>
+
+        <circle cx="170" cy="104" r="118" fill="url(#moonGlow)"/>
+        <circle cx="170" cy="104" r="34" fill="#eef5ff"/>
+        <circle cx="158" cy="96" r="6" fill="#d8e4f2" opacity=".7"/>
+        <circle cx="182" cy="116" r="4" fill="#d8e4f2" opacity=".6"/>
+
+        <path d="M0 400 C 140 366 280 392 420 396 C 560 400 700 372 840 384 C 900 389 940 396 960 394 L960 480 L0 480 Z"
+              fill="#3f6285" opacity=".85"/>
+        <path d="M0 448 C 160 428 340 450 520 450 C 700 450 840 432 960 444 L960 600 L0 600 Z"
+              fill="url(#snowGround)"/>
+
+        <g id="winter-pines"></g>
+
+        <!-- cabin -->
+        <g id="winter-cabin">
+          <rect x="606" y="282" width="32" height="62" fill="#6b4630"/>
+          <rect x="600" y="274" width="44" height="11" rx="4" fill="#f4f9ff"/>
+          <polygon points="406,360 545,272 684,360" fill="#4a2f1f"/>
+          <path d="M406 360 L545 272 L684 360 L668 362 L545 288 L422 362 Z" fill="#f4f9ff"/>
+          <ellipse cx="410" cy="361" rx="15" ry="7" fill="#f4f9ff"/>
+          <ellipse cx="680" cy="361" rx="15" ry="7" fill="#f4f9ff"/>
+
+          <rect x="430" y="356" width="230" height="116" fill="url(#cabinWood)"/>
+          <g stroke="#4a2c19" stroke-width="2" opacity=".45">
+            <line x1="430" y1="376" x2="660" y2="376"/>
+            <line x1="430" y1="396" x2="660" y2="396"/>
+            <line x1="430" y1="416" x2="660" y2="416"/>
+            <line x1="430" y1="436" x2="660" y2="436"/>
+            <line x1="430" y1="456" x2="660" y2="456"/>
+          </g>
+
+          <rect x="468" y="396" width="46" height="76" rx="3" fill="#6b4326"/>
+          <rect x="468" y="396" width="46" height="76" rx="3" fill="none" stroke="#4a2c19" stroke-width="3"/>
+          <circle cx="505" cy="436" r="3.6" fill="#e8c07a"/>
+
+          <circle id="winter-glow" cx="585" cy="418" r="78" fill="url(#windowGlow)" opacity=".7"/>
+          <rect x="556" y="392" width="58" height="50" fill="#ffcf7a"/>
+          <g stroke="#4a2c19" stroke-width="4" fill="none">
+            <rect x="556" y="392" width="58" height="50"/>
+            <line x1="585" y1="392" x2="585" y2="442"/>
+            <line x1="556" y1="417" x2="614" y2="417"/>
+          </g>
+          <rect x="550" y="440" width="70" height="8" rx="3" fill="#f4f9ff"/>
+        </g>
+
+        <ellipse cx="545" cy="474" rx="150" ry="15" fill="#ffffff" opacity=".95"/>
+        <path d="M0 500 C 180 476 380 498 560 494 C 740 490 860 478 960 486 L960 600 L0 600 Z" fill="#ffffff"/>
+        <ellipse cx="180" cy="540" rx="132" ry="26" fill="#cfe6f5"/>
+        <ellipse cx="160" cy="534" rx="86" ry="12" fill="#eaf6ff" opacity=".8"/>
+        <path d="M0 556 C 220 534 460 558 700 554 C 840 552 910 544 960 550 L960 600 L0 600 Z" fill="#f4f9ff"/>
+
+        <g id="winter-smoke"></g>
+        <g id="winter-snow"></g>
+      </g>
+    </svg>
+
+    <div class="scrim" aria-hidden="true"></div>
+
+    <div class="caption" id="caption">
+      <span id="scene-title">Spring</span>
+      <span id="scene-sub">A bare tree comes into blossom</span>
+    </div>
+
+    <div class="controls">
+      <div class="dots" aria-hidden="true">
+        <span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <button id="toggle" type="button" aria-pressed="false">Pause</button>
+    </div>
+
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+  </div>
+
+  <p class="hint">Press <kbd>Space</kbd> or the button to pause and resume. Everything is drawn with inline SVG
+     and moved by a single <code>requestAnimationFrame</code> loop.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var DUR = 4;             // seconds per scene
+  var COUNT = 4;           // number of scenes
+  var LOOP = DUR * COUNT;  // 16 second loop
+  var FADE = 1.2;          // cross-fade window, seconds
+
+  /* ---------- helpers ---------- */
+  function el(name, attrs, parent) {
+    var n = document.createElementNS(NS, name), k;
+    for (k in attrs) { n.setAttribute(k, attrs[k]); }
+    if (parent) { parent.appendChild(n); }
+    return n;
+  }
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function smooth(x) { x = clamp01(x); return x * x * (3 - 2 * x); }
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  var META = [
+    { name: 'Spring', sub: 'A bare tree comes into blossom' },
+    { name: 'Summer', sub: 'A bright sun hangs over the lake' },
+    { name: 'Autumn', sub: 'Leaves let go and drift down' },
+    { name: 'Winter', sub: 'Snow falls over the cabin' }
+  ];
+
+  /* ══════════ build: spring ══════════ */
+  var blossoms = [], petals = [];
+  (function buildSpring() {
+    var g = document.getElementById('spring-blossoms');
+    var pg = document.getElementById('spring-petals');
+    var rnd = mulberry32(20240320), i, a, rr, x, y, r, node;
+    var pal = ['#ffd9e8', '#ffc4da', '#ffb0cd', '#fff2f7', '#f79dc2', '#ffd0e2'];
+
+    for (i = 0; i < 38; i++) {
+      a = rnd() * Math.PI * 2; rr = Math.sqrt(rnd());
+      x = 300 + Math.cos(a) * rr * 134;
+      y = 296 + Math.sin(a) * rr * 94;
+      r = 19 + rnd() * 25;
+      node = el('g', { transform: 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(0)' }, g);
+      el('circle', { cx: 0, cy: 0, r: r.toFixed(1), fill: pal[i % pal.length], opacity: 0.94 }, node);
+      blossoms.push({ node: node, x: x, y: y, delay: 0.10 + rnd() * 2.0, sway: 0.7 + rnd() * 0.9, phase: rnd() * 6.283 });
+    }
+    for (i = 0; i < 26; i++) {
+      a = rnd() * Math.PI * 2; rr = Math.sqrt(rnd());
+      x = 300 + Math.cos(a) * rr * 126;
+      y = 296 + Math.sin(a) * rr * 88;
+      node = el('g', { transform: 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(0)' }, g);
+      el('circle', { cx: 0, cy: 0, r: (2.6 + rnd() * 2.2).toFixed(1), fill: '#fffdfa', opacity: 0.95 }, node);
+      blossoms.push({ node: node, x: x, y: y, delay: 1.0 + rnd() * 2.1, sway: 1 + rnd(), phase: rnd() * 6.283 });
+    }
+    for (i = 0; i < 20; i++) {
+      node = el('ellipse', {
+        cx: 0, cy: 0, rx: (4.6 + rnd() * 2.6).toFixed(1), ry: (2.6 + rnd() * 1.4).toFixed(1),
+        fill: pal[(i * 3) % pal.length], opacity: 0
+      }, pg);
+      petals.push({
+        node: node, x0: 40 + rnd() * 880, y0: rnd() * 440, speed: 26 + rnd() * 30,
+        drift: 12 + rnd() * 26, ds: 0.8 + rnd() * 1.2, phase: rnd() * 6.283,
+        spin: (rnd() < 0.5 ? -1 : 1) * (40 + rnd() * 90), op: 0.55 + rnd() * 0.4
+      });
+    }
+  })();
+
+  function renderSpring(tl) {
+    var i, b, s, p, y, x, edge;
+    for (i = 0; i < blossoms.length; i++) {
+      b = blossoms[i];
+      s = smooth((tl - b.delay) / 0.85);
+      var bob = Math.sin(tl * b.sway + b.phase) * 2.4 * s;
+      var pulse = 1 + 0.025 * Math.sin(tl * 2.1 + b.phase);
+      b.node.setAttribute('transform',
+        'translate(' + b.x.toFixed(1) + ',' + (b.y + bob).toFixed(1) + ') scale(' + (s * pulse).toFixed(3) + ')');
+    }
+    for (i = 0; i < petals.length; i++) {
+      p = petals[i];
+      y = 130 + mod(p.y0 + p.speed * tl, 440);
+      x = p.x0 + Math.sin(tl * p.ds + p.phase) * p.drift;
+      edge = smooth((y - 130) / 45) * smooth((570 - y) / 55);
+      p.node.setAttribute('transform',
+        'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + (p.spin * tl).toFixed(1) + ')');
+      p.node.setAttribute('opacity', (edge * p.op).toFixed(3));
+    }
+  }
+
+  /* ══════════ build: summer ══════════ */
+  var raysGroup, shimmer = [], glints = [], reeds = [], birds = [];
+  (function buildSummer() {
+    var i, rnd = mulberry32(77), node, y, depth, wdt;
+    raysGroup = document.getElementById('summer-rays');
+
+    for (i = 0; i < 16; i++) {
+      var long = i % 2 === 0;
+      var r2 = long ? 126 : 100, w = long ? 7 : 5;
+      el('path', {
+        d: 'M ' + (-w) + ' -70 L ' + w + ' -70 L 0 ' + (-r2) + ' Z',
+        fill: '#ffe27a', opacity: long ? 0.62 : 0.42,
+        transform: 'rotate(' + (i * 22.5) + ')'
+      }, raysGroup);
+    }
+
+    var sg = document.getElementById('summer-shimmer');
+    for (i = 0; i < 18; i++) {
+      y = 418 + rnd() * 168;
+      depth = (y - 418) / 168;
+      wdt = 26 + rnd() * 70 + depth * 40;
+      node = el('rect', {
+        x: 0, y: y.toFixed(1), width: wdt.toFixed(1), height: (1.6 + depth * 1.8).toFixed(1),
+        rx: 2, fill: '#eaf9ff', opacity: 0.25
+      }, sg);
+      shimmer.push({ node: node, x0: rnd() * 900, amp: 8 + rnd() * 22, sp: 0.7 + rnd() * 1.3, ph: rnd() * 6.283, op: 0.18 + rnd() * 0.3 });
+    }
+
+    var gg = document.getElementById('summer-glint');
+    for (i = 0; i < 12; i++) {
+      var gy = 412 + i * 15, gw = 20 + i * 7;
+      node = el('rect', {
+        x: (700 - gw / 2).toFixed(1), y: gy.toFixed(1), width: gw.toFixed(1), height: 3.4,
+        rx: 2, fill: '#fff6c9', opacity: 0.5
+      }, gg);
+      glints.push({ node: node, ph: i * 0.55, sp: 1.6 + (i % 3) * 0.4 });
+    }
+
+    var rg = document.getElementById('summer-reeds');
+    var spots = [[70, 1], [104, 0.86], [138, 0.95], [846, 1], [880, 0.88], [912, 0.96]];
+    for (i = 0; i < spots.length; i++) {
+      var g2 = el('g', { transform: 'translate(' + spots[i][0] + ',600) scale(' + spots[i][1] + ')' }, rg);
+      el('path', { d: 'M0 0 C -6 -60 -2 -110 6 -158', stroke: '#2f6b3c', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, g2);
+      el('path', { d: 'M2 -30 C 18 -46 30 -52 42 -54', stroke: '#2f6b3c', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, g2);
+      el('ellipse', { cx: 7, cy: -166, rx: 6, ry: 16, fill: '#6b4a2a' }, g2);
+      reeds.push({ node: g2, x: spots[i][0], s: spots[i][1], ph: i * 1.1, amp: 2.2 + (i % 3) * 0.8 });
+    }
+
+    var bg = document.getElementById('summer-birds');
+    for (i = 0; i < 3; i++) {
+      node = el('path', { d: 'M0 0 q 9 -8 18 0 q 9 -8 18 0', 'stroke-width': 2.6 }, bg);
+      birds.push({ node: node, y: 92 + i * 36, sp: 26 + i * 9, off: i * 260, sc: 0.8 + i * 0.22, ph: i * 1.7 });
+    }
+  })();
+
+  function renderSummer(tl) {
+    var i, s;
+    raysGroup.setAttribute('transform', 'translate(700,146) rotate(' + (tl * 9).toFixed(2) + ')');
+    for (i = 0; i < shimmer.length; i++) {
+      s = shimmer[i];
+      s.node.setAttribute('x', (s.x0 + Math.sin(tl * s.sp + s.ph) * s.amp).toFixed(1));
+      s.node.setAttribute('opacity', (s.op * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(tl * 2.2 + s.ph)))).toFixed(3));
+    }
+    for (i = 0; i < glints.length; i++) {
+      var g = glints[i];
+      g.node.setAttribute('opacity', (0.22 + 0.6 * (0.5 + 0.5 * Math.sin(tl * g.sp + g.ph))).toFixed(3));
+    }
+    for (i = 0; i < reeds.length; i++) {
+      var r = reeds[i];
+      var ang = r.amp * Math.sin(tl * 1.5 + r.ph);
+      r.node.setAttribute('transform', 'translate(' + r.x + ',600) scale(' + r.s + ') rotate(' + ang.toFixed(2) + ')');
+    }
+    for (i = 0; i < birds.length; i++) {
+      var b = birds[i];
+      var bx = mod(b.off + tl * b.sp, 1160) - 100;
+      var by = b.y + Math.sin(tl * 1.2 + b.ph) * 7;
+      var flap = 0.65 + 0.35 * Math.abs(Math.sin(tl * 6 + b.ph));
+      b.node.setAttribute('transform',
+        'translate(' + bx.toFixed(1) + ',' + by.toFixed(1) + ') scale(' + b.sc.toFixed(2) + ',' + (b.sc * flap).toFixed(2) + ')');
+    }
+  }
+
+  /* ══════════ build: autumn ══════════ */
+  var canopyGroup, leaves = [];
+  (function buildAutumn() {
+    var rnd = mulberry32(1102), i, a, rr, x, y, r, node;
+    canopyGroup = document.getElementById('autumn-canopy');
+    var pal = ['#e0632c', '#f08a2e', '#d94a2a', '#f5b13c', '#c23f22', '#eda04a'];
+
+    for (i = 0; i < 34; i++) {
+      a = rnd() * Math.PI * 2; rr = Math.sqrt(rnd());
+      x = 640 + Math.cos(a) * rr * 128;
+      y = 300 + Math.sin(a) * rr * 88;
+      r = 20 + rnd() * 26;
+      el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: pal[i % pal.length], opacity: 0.93 }, canopyGroup);
+    }
+
+    var gnd = document.getElementById('autumn-groundleaves');
+    for (i = 0; i < 30; i++) {
+      var gx = 10 + rnd() * 940, gy = 468 + rnd() * 124;
+      el('ellipse', {
+        cx: gx.toFixed(1), cy: gy.toFixed(1), rx: (5 + rnd() * 5).toFixed(1), ry: (2.4 + rnd() * 2).toFixed(1),
+        fill: pal[(i * 2) % pal.length], opacity: 0.7,
+        transform: 'rotate(' + (rnd() * 180 - 90).toFixed(0) + ' ' + gx.toFixed(1) + ' ' + gy.toFixed(1) + ')'
+      }, gnd);
+    }
+
+    var lg = document.getElementById('autumn-leaves');
+    for (i = 0; i < 28; i++) {
+      node = el('path', { d: 'M0 -8 C 6 -6 8 0 0 9 C -8 0 -6 -6 0 -8 Z', fill: pal[i % pal.length], opacity: 0 }, lg);
+      leaves.push({
+        node: node, x0: 20 + rnd() * 920, y0: rnd() * 560, speed: 46 + rnd() * 54,
+        drift: 16 + rnd() * 34, ds: 0.9 + rnd() * 1.3, phase: rnd() * 6.283,
+        spin: (rnd() < 0.5 ? -1 : 1) * (70 + rnd() * 140), sc: 0.75 + rnd() * 0.7, op: 0.85 + rnd() * 0.15
+      });
+    }
+  })();
+
+  function renderAutumn(tl) {
+    var i, L, y, x, edge;
+    canopyGroup.setAttribute('transform', 'translate(' + (Math.sin(tl * 1.1) * 3).toFixed(2) + ',0)');
+    for (i = 0; i < leaves.length; i++) {
+      L = leaves[i];
+      y = -20 + mod(L.y0 + L.speed * tl, 560);
+      x = L.x0 + Math.sin(tl * L.ds + L.phase) * L.drift;
+      edge = smooth((y + 20) / 40) * smooth((540 - y) / 45);
+      L.node.setAttribute('transform',
+        'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + (L.spin * tl).toFixed(1) + ') scale(' + L.sc.toFixed(2) + ')');
+      L.node.setAttribute('opacity', (edge * L.op).toFixed(3));
+    }
+  }
+
+  /* ══════════ build: winter ══════════ */
+  var stars = [], flakes = [], puffs = [], glowNode;
+  (function buildWinter() {
+    var rnd = mulberry32(1225), i, node;
+    glowNode = document.getElementById('winter-glow');
+
+    var sg = document.getElementById('winter-stars');
+    for (i = 0; i < 32; i++) {
+      node = el('circle', {
+        cx: (10 + rnd() * 940).toFixed(1), cy: (10 + rnd() * 250).toFixed(1),
+        r: (0.8 + rnd() * 1.5).toFixed(1), fill: '#ffffff', opacity: 0.7
+      }, sg);
+      stars.push({ node: node, ph: rnd() * 6.283, sp: 0.8 + rnd() * 1.8 });
+    }
+
+    var pg = document.getElementById('winter-pines');
+    var spots = [[96, 470, 1], [188, 478, 0.78], [300, 466, 0.6], [790, 472, 0.95], [884, 480, 0.72]];
+    for (i = 0; i < spots.length; i++) {
+      var g = el('g', { transform: 'translate(' + spots[i][0] + ',' + spots[i][1] + ') scale(' + spots[i][2] + ')' }, pg);
+      el('rect', { x: -7, y: -26, width: 14, height: 28, fill: '#4a3222' }, g);
+      var tiers = [[-26, 60, 54], [-62, 49, 46], [-94, 38, 40], [-122, 26, 34]];
+      for (var j = 0; j < tiers.length; j++) {
+        var ty = tiers[j][0], hw = tiers[j][1], h = tiers[j][2];
+        el('path', { d: 'M0 ' + (ty - h) + ' L' + hw + ' ' + ty + ' L' + (-hw) + ' ' + ty + ' Z', fill: '#1f4a3a' }, g);
+        el('path', {
+          d: 'M0 ' + (ty - h) + ' L' + (hw * 0.6).toFixed(1) + ' ' + (ty - h * 0.4).toFixed(1) +
+             ' L' + (-hw * 0.6).toFixed(1) + ' ' + (ty - h * 0.4).toFixed(1) + ' Z',
+          fill: '#eef6ff', opacity: 0.92
+        }, g);
+      }
+    }
+
+    var mg = document.getElementById('winter-smoke');
+    for (i = 0; i < 9; i++) {
+      node = el('circle', { cx: 0, cy: 0, r: 8, fill: '#e3ecf5', opacity: 0 }, mg);
+      puffs.push({ node: node, i: i });
+    }
+
+    var fg = document.getElementById('winter-snow');
+    for (i = 0; i < 90; i++) {
+      node = el('circle', {
+        cx: 0, cy: 0, r: (1.4 + rnd() * 3.2).toFixed(1), fill: '#ffffff', opacity: 0
+      }, fg);
+      flakes.push({
+        node: node, x0: rnd() * 980 - 10, y0: rnd() * 640, speed: 42 + rnd() * 95,
+        drift: 6 + rnd() * 26, ds: 0.6 + rnd() * 1.4, ph: rnd() * 6.283, op: 0.45 + rnd() * 0.55
+      });
+    }
+  })();
+
+  function renderWinter(tl) {
+    var i, s, y, x, edge;
+    for (i = 0; i < stars.length; i++) {
+      s = stars[i];
+      s.node.setAttribute('opacity', (0.35 + 0.5 * (0.5 + 0.5 * Math.sin(tl * s.sp + s.ph))).toFixed(3));
+    }
+    glowNode.setAttribute('opacity', (0.6 + 0.3 * Math.sin(tl * 2.3)).toFixed(3));
+
+    for (i = 0; i < puffs.length; i++) {
+      var age = mod(tl * 0.42 + puffs[i].i / puffs.length, 1);
+      var py = 274 - age * 150;
+      var px = 622 + Math.sin(age * 4.2 + puffs[i].i) * 16 + age * 30;
+      puffs[i].node.setAttribute('cx', px.toFixed(1));
+      puffs[i].node.setAttribute('cy', py.toFixed(1));
+      puffs[i].node.setAttribute('r', (6 + age * 26).toFixed(1));
+      puffs[i].node.setAttribute('opacity', (0.4 * (1 - age) * smooth(age * 7)).toFixed(3));
+    }
+
+    for (i = 0; i < flakes.length; i++) {
+      s = flakes[i];
+      y = -20 + mod(s.y0 + s.speed * tl, 640);
+      x = s.x0 + Math.sin(tl * s.ds + s.ph) * s.drift;
+      edge = smooth((y + 20) / 30) * smooth((620 - y) / 40);
+      s.node.setAttribute('cx', x.toFixed(1));
+      s.node.setAttribute('cy', y.toFixed(1));
+      s.node.setAttribute('opacity', (edge * s.op).toFixed(3));
+    }
+  }
+
+  /* ══════════ timeline: 16 s loop, 4 s per scene, 1.2 s cross-fades ══════════ */
+  var scenes = [].slice.call(document.querySelectorAll('.scene'));
+  var titleEl = document.getElementById('scene-title');
+  var subEl = document.getElementById('scene-sub');
+  var captionEl = document.getElementById('caption');
+  var btn = document.getElementById('toggle');
+  var bar = document.getElementById('bar');
+  var dots = [].slice.call(document.querySelectorAll('.dot'));
+  var RENDER = [renderSpring, renderSummer, renderAutumn, renderWinter];
+
+  function localTime(i, t) {
+    var d = t - i * DUR;
+    if (d < -LOOP / 2) { d += LOOP; }
+    if (d > LOOP / 2) { d -= LOOP; }
+    return d;
+  }
+  /* trapezoid weight: rises over FADE, holds, falls over FADE — neighbours always sum to 1 */
+  function weight(i, t) {
+    var d = localTime(i, t);
+    var up = (d + FADE / 2) / FADE;
+    var down = (DUR + FADE / 2 - d) / FADE;
+    return smooth(Math.min(clamp01(up), clamp01(down)));
+  }
+
+  var lastIdx = -1;
+  function render(t) {
+    var i, w;
+    for (i = 0; i < COUNT; i++) {
+      w = weight(i, t);
+      scenes[i].setAttribute('opacity', w.toFixed(3));
+      if (w > 0.002) { RENDER[i](localTime(i, t)); }
+    }
+    var idx = Math.floor(t / DUR) % COUNT;
+    if (idx !== lastIdx) {
+      lastIdx = idx;
+      titleEl.textContent = META[idx].name;
+      subEl.textContent = META[idx].sub;
+      for (i = 0; i < dots.length; i++) { dots[i].className = 'dot' + (i === idx ? ' on' : ''); }
+    }
+    var m = mod(t, DUR);
+    captionEl.style.opacity = (0.45 + 0.55 * smooth(Math.min(m, DUR - m) / 0.9)).toFixed(3);
+    bar.style.width = (t / LOOP * 100).toFixed(2) + '%';
+  }
+
+  /* ══════════ clock + controls ══════════ */
+  var t = 0, playing = true, last = null;
+
+  function setPlaying(p) {
+    playing = p;
+    btn.textContent = p ? 'Pause' : 'Resume';
+    btn.setAttribute('aria-pressed', String(!p));
+    btn.className = p ? '' : 'is-paused';
+  }
+  btn.addEventListener('click', function () { setPlaying(!playing); });
+  window.addEventListener('keydown', function (e) {
+    if ((e.code === 'Space' || e.key === ' ') && e.target === document.body) {
+      e.preventDefault();
+      setPlaying(!playing);
+    }
+  });
+
+  function frame(now) {
+    if (last === null) { last = now; }
+    var dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.2) { dt = 0.2; }          /* tab was hidden: do not jump */
+    if (playing) {
+      t = mod(t + dt, LOOP);
+      render(t);
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  render(0);
+  window.requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

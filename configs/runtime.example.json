@@ -1,0 +1,8 @@
+{
+  "_comment": "Copy to configs/runtime.local.json (git-ignored) and keep only the keys you change. Defaults below are the benchmark substrate.",
+  "llama_server_bin": "~/.lmstudio/extensions/backends/llama.cpp-mac-arm64-apple-metal-advsimd-2.86.1/llama-server",
+  "model_path": "~/.lmstudio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "mmproj_path": "",
+  "draft_model_path": "",
+  "lms_bin": "~/.lmstudio/bin/lms"
+}

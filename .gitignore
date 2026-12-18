@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# macOS and editors
+.DS_Store
+.metadata_never_index
+.claude/
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.pid
+*.tmp
+sandbox_tmp/
+
+# Secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+
+# Model weights and downloads (never commit)
+*.gguf
+*.gguf_file
+*.bin
+*.safetensors
+models/
+cache/
+
+# Machine-local settings and run state
+configs/runtime.local.json
+runtime_state/
+workspaces/
+
+# Downloaded by scripts/setup_runtime.py
+runtime/
+sandbox_libs/
+
+# Benchmark output (only the frozen datasets and harnesses are tracked)
+eval/results/

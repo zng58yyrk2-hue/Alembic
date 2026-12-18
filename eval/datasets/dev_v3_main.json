@@ -1,0 +1,385 @@
+[
+  {
+    "id": "v3_main_insertion_rank",
+    "tier": "T1",
+    "family": "insertion_rank",
+    "language": "en",
+    "category": "audit",
+    "verifier": "audit_clean_decoy",
+    "prompt": "For a finite sorted list of integers, return the first insertion position for k before equal items, including in an empty list. Audit the function.\n```python\ndef lower(xs, k):\n    lo, hi = 0, len(xs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if xs[mid] < k: lo = mid + 1\n        else: hi = mid\n    return lo\n```\nAudit correctness under the stated domain. End with FINAL_JSON: containing has_bugs, bugs, bug_count.",
+    "ground_truth": {
+      "has_bugs": false,
+      "bugs": [],
+      "bug_count": 0
+    }
+  },
+  {
+    "id": "v3_main_domino_parity",
+    "tier": "T1",
+    "family": "domino_parity",
+    "language": "zh",
+    "category": "audit",
+    "verifier": "audit_clean_decoy",
+    "prompt": "审计以下证明的推论和前提：偶数边长的正方形棋盘去掉两个相对角格后不能用 1×2 骨牌完全铺满。按相邻异色染色，两个相对角同色，删去后两色格数不同。每张骨牌恰盖一黑一白，故不能铺满。\n审计给定规格下的正确性。末行 FINAL_JSON: 含 has_bugs、bugs、bug_count。",
+    "ground_truth": {
+      "has_bugs": false,
+      "bugs": [],
+      "bug_count": 0
+    }
+  },
+  {
+    "id": "v3_main_calendar_residue",
+    "tier": "T1",
+    "family": "calendar_residue",
+    "language": "en",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "A reading occurs at integer hours 5, 12, 19, ... . How many readings fall in the half-open interval [12, 75)?\nEnd with FINAL_ANSWER: and the exact value.",
+    "ground_truth": 9
+  },
+  {
+    "id": "v3_main_urn_conditional",
+    "tier": "T1",
+    "family": "urn_conditional",
+    "language": "zh",
+    "category": "math_logic",
+    "verifier": "exact_fraction",
+    "prompt": "袋内有 3 红 2 蓝，无放回抽两球。已知至少一红，恰一红的条件概率是多少？\n末行输出 FINAL_ANSWER: 精确值。",
+    "ground_truth": "2/3"
+  },
+  {
+    "id": "v3_main_adjacent_runs",
+    "tier": "T1",
+    "family": "adjacent_runs",
+    "language": "en",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Implement Python function runs(s) returning a list of (character, count) for maximal adjacent runs in Unicode string s, including empty input.\nSubmit the complete function in one Python block.",
+    "test_code": "def run_tests():\n    assert runs('')==[]\n    assert runs('猫猫a猫')==[('猫',2),('a',1),('猫',1)]"
+  },
+  {
+    "id": "v3_main_polygon_interior",
+    "tier": "T1",
+    "family": "polygon_interior",
+    "language": "zh",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "顶点为 (0,0)、(6,0)、(0,4) 的三角形内部有几个整格点（不含边）？\n末行输出 FINAL_ANSWER: 精确值。",
+    "ground_truth": 7
+  },
+  {
+    "id": "v3_main_gear_alignment",
+    "tier": "T2",
+    "family": "gear_alignment",
+    "language": "en",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "Three independently indexed dials coincide at times congruent to 2 mod 7, 3 mod 9 and 4 mod 11. Find the first nonnegative integer time.\nEnd with FINAL_ANSWER: and the exact value.",
+    "ground_truth": 345
+  },
+  {
+    "id": "v3_main_quota_rounding",
+    "tier": "T2",
+    "family": "quota_rounding",
+    "language": "zh",
+    "category": "math_logic",
+    "verifier": "exact_json",
+    "prompt": "按最大余数法将 37 席按权重甲乙丙 5:4:3 分配。先取配额下整，余席按余数从大到小，同余数按甲乙丙顺序。返回键 A,B,C 的对象。\n末行输出 FINAL_JSON: 对象。",
+    "ground_truth": {
+      "A": 16,
+      "B": 12,
+      "C": 9
+    }
+  },
+  {
+    "id": "v3_main_interval_complement",
+    "tier": "T2",
+    "family": "interval_complement",
+    "language": "en",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Implement Python gaps(n, ranges). Return sorted maximal half-open integer intervals missing from [0,n), as tuples. Clip input half-open pairs to [0,n), ignore empty or reversed pairs. Inputs may overlap and be unsorted. n is nonnegative.\nSubmit the complete function in one Python block.",
+    "test_code": "def run_tests():\n    from itertools import product, groupby\n    for n,a,b,c,d in product(range(5),range(-1,5),range(-1,5),range(-1,5),range(-1,5)):\n        missing=[x for x in range(n) if not(a<=x<b or c<=x<d)]\n        expected=[]\n        for _,g in groupby(enumerate(missing),lambda t:t[1]-t[0]):\n            vals=[v for _,v in g]\n            expected.append((vals[0],vals[-1]+1))\n        assert gaps(n,[(c,d),(a,b)])==expected"
+  },
+  {
+    "id": "v3_main_absorbing_walk",
+    "tier": "T2",
+    "family": "absorbing_walk",
+    "language": "en",
+    "category": "math_logic",
+    "verifier": "exact_fraction",
+    "prompt": "From state 1 or 2 a walker steps right with probability 2/3 and left with probability 1/3. States 0 and 3 absorb. Starting at 1, find the probability of absorption at 3.\nEnd with FINAL_ANSWER: and the exact value.",
+    "ground_truth": "4/7"
+  },
+  {
+    "id": "v3_main_carton_ceiling",
+    "tier": "T2",
+    "family": "carton_ceiling",
+    "language": "zh",
+    "category": "audit",
+    "verifier": "audit_code_repro",
+    "prompt": "功能正确性审计。n 是非负整件数，capacity 为正整数，bins 应返回装完全部物品所需最少箱数。提交调用原函数的 def verify_bug():，用 assert 检查正确期望，并以 FINAL_JSON: 给出 has_bugs。\n```python\ndef bins(n, capacity):\n    return n // capacity + 1\n```",
+    "ground_truth": {
+      "buggy_code": "def bins(n, capacity):\n    return n // capacity + 1",
+      "fixed_code": "def bins(n, capacity):\n    return (n + capacity - 1) // capacity"
+    }
+  },
+  {
+    "id": "v3_main_ruler_motion",
+    "tier": "T2",
+    "family": "ruler_motion",
+    "language": "zh",
+    "category": "html_svg",
+    "verifier": "html_svg_validator",
+    "prompt": "制作离线单文件 HTML/SVG 循环标尺：viewBox=\"0 0 320 240\"，SVG id=\"ruler\"，圆珠 id=\"bead\" 在 x=20 至 300 的区间内等速向右循环，y=120。使用 requestAnimationFrame，按钮 id=\"btn-toggle\" 暂停/继续，恢复时不补算暂停时间。禁止外部资源。",
+    "ground_truth": {
+      "required_ids": [
+        "ruler",
+        "bead",
+        "btn-toggle"
+      ],
+      "required_substrings": [
+        "viewBox=\"0 0 320 240\"",
+        "requestAnimationFrame"
+      ],
+      "forbidden_substrings": [
+        "https://",
+        "http://"
+      ]
+    }
+  },
+  {
+    "id": "v3_main_tiling_transfer",
+    "tier": "T3",
+    "family": "tiling_transfer",
+    "language": "en",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "A one-cell-wide strip of length 100000000000000037 is tiled with unlabelled monomers and dominoes. Count distinct tilings modulo 1000000007. Derive an exact recurrence from the last tile, state its initial values and use exponentiation. A fitted sample sequence is insufficient.\nEnd with FINAL_ANSWER: and the exact value.",
+    "ground_truth": 92015458
+  },
+  {
+    "id": "v3_main_lease_priority",
+    "tier": "T3",
+    "family": "lease_priority",
+    "language": "en",
+    "category": "coding",
+    "verifier": "python_unittest",
+    "prompt": "Implement Python allocate(events). Each (now,batch) has nondecreasing integer now. First permanently purge entries expiring at or before now. Then apply the ordered batch atomically. An ('add',key,priority,expiry) requires a fresh string key and expiry>now; ('del',key,0,0) requires an existing key. Any invalid operation discards the entire batch, without undoing the purge. After each batch report the live key of greatest integer priority (lexicographically least key on ties), or None. Return all reports in order.\nSubmit the complete function in one Python block.",
+    "test_code": "def run_tests():\n    add=lambda k,p,e: ('add',k,p,e)\n    rem=lambda k: ('del',k,0,0)\n    assert allocate([])==[]\n    for expiry in (2,3,4):\n        for priority in (-1,0,1):\n            rows=[(0,[add('b',0,expiry),add('a',priority,8)]),(1,[rem('a'),rem('x')]),\n                  (expiry,[add('z',9,expiry+2),rem('b')]),(expiry,[add('b',0,9)]),(9,[])]\n            winner='b' if priority<0 else 'a'\n            assert allocate(rows)==[winner,winner,'a',winner,None]\n    assert allocate([(1,[add('k',1,1)]),(2,[add('k',-1,3)]),(3,[])])==[None,'k',None]"
+  },
+  {
+    "id": "v3_main_display_wiring",
+    "tier": "T3",
+    "family": "display_wiring",
+    "language": "zh",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "四位显示器从 1 到 9 选互不相同的 a,b,c,d，次序不同算不同接线。总和为 20，a<c，b 与 d 的差的绝对值至少为 3，十进制两位数 ab 能被 3 整除。求接线数。\n末行输出 FINAL_ANSWER: 精确值。",
+    "ground_truth": 25
+  },
+  {
+    "id": "v3_main_reservoir_gate",
+    "tier": "T3",
+    "family": "reservoir_gate",
+    "language": "en",
+    "category": "math_logic",
+    "verifier": "exact_fraction",
+    "prompt": "A tank starts at 2. For six ticks draw independent equally likely +1 or -1 changes. Levels 0 and 5 are absorbing. Immediately after tick 3 only, top up a tank at level 1 to level 2. Find the probability the tank ends at 5.\nEnd with FINAL_ANSWER: and the exact value.",
+    "ground_truth": "1/4"
+  },
+  {
+    "id": "v3_main_receipt_review",
+    "tier": "T3",
+    "family": "receipt_review",
+    "language": "zh",
+    "category": "audit",
+    "verifier": "audit_checklist",
+    "prompt": "功能审计下列整数账单。qty、cents、rebate 均非负；折后净额下限是零，税等于净额乘 7% 向下取整。有人质疑税基、折扣下限和整数除法。逐条裁定。末行 FINAL_JSON: 对象包含 has_bugs、bugs，bugs 为真实缺陷标签数组，允许标签为 tax_base、clamp、rounding。\n```python\ndef invoice(qty, cents, rebate):\n    gross=qty*cents\n    discounted=gross-rebate\n    return discounted + (gross*7)//100\n```",
+    "ground_truth": {
+      "required_defects": [
+        {
+          "id": "tax_base",
+          "keywords": [
+            "tax_base"
+          ]
+        },
+        {
+          "id": "clamp",
+          "keywords": [
+            "clamp"
+          ]
+        }
+      ],
+      "min_recall_for_pass": 2,
+      "exact_bug_labels": [
+        "clamp",
+        "tax_base"
+      ]
+    }
+  },
+  {
+    "id": "v3_main_weaving_picks",
+    "tier": "T3",
+    "family": "weaving_picks",
+    "language": "zh",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "十二个连续梭口从 0 编号，成本依次 3,1,4,2,3,2,5,1,4,2,3,1。选恰好四个，不能相邻，总成本恰为 11，编号模 3 的三类必须都出现。求方案数。\n末行输出 FINAL_ANSWER: 精确值。",
+    "ground_truth": 7
+  },
+  {
+    "id": "v3_main_caption_union",
+    "tier": "T4",
+    "family": "caption_union",
+    "language": "en",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "Reconstruct the caption minutes payable at a theatre festival. Records use half-open minute intervals in independent halls. Return the total payable hall-minutes after all amendments.\n\n## Section 1\nTicket 000 | hall A | status regular | opens 001 | closes 006.\nTicket 001 | hall B | status preview | opens 038 | closes 044.\nTicket 002 | hall C | status regular | opens 075 | closes 082.\nTicket 003 | hall D | status regular | opens 112 | closes 120.\nTicket 004 | hall E | status regular | opens 149 | closes 158.\nTicket 005 | hall A | status preview | opens 186 | closes 196.\nTicket 006 | hall B | status regular | opens 223 | closes 234.\nTicket 007 | hall C | status regular | opens 260 | closes 272.\n\n## Section 2\nRule A. All screenings are eligible unless later withdrawn by classification.\nTicket 008 | hall D | status regular | opens 298 | closes 311.\nTicket 009 | hall E | status preview | opens 335 | closes 349.\nTicket 010 | hall A | status regular | opens 372 | closes 387.\nTicket 011 | hall B | status regular | opens 409 | closes 425.\nTicket 012 | hall C | status regular | opens 446 | closes 463.\nTicket 013 | hall D | status preview | opens 483 | closes 501.\nTicket 014 | hall E | status regular | opens 520 | closes 539.\nTicket 015 | hall A | status regular | opens 557 | closes 577.\n\n## Section 3\nTicket 016 | hall B | status regular | opens 595 | closes 616.\nTicket 017 | hall C | status preview | opens 632 | closes 654.\nTicket 018 | hall D | status regular | opens 669 | closes 692.\nTicket 019 | hall E | status regular | opens 706 | closes 730.\nTicket 020 | hall A | status regular | opens 743 | closes 768.\nTicket 021 | hall B | status preview | opens 780 | closes 806.\nTicket 022 | hall C | status regular | opens 817 | closes 844.\nTicket 023 | hall D | status regular | opens 014 | closes 042.\n\n## Section 4\nTicket 024 | hall E | status regular | opens 052 | closes 081.\nTicket 025 | hall A | status preview | opens 089 | closes 119.\nTicket 026 | hall B | status regular | opens 126 | closes 157.\nTicket 027 | hall C | status regular | opens 163 | closes 195.\nTicket 028 | hall D | status regular | opens 200 | closes 233.\nTicket 029 | hall E | status preview | opens 237 | closes 271.\nTicket 030 | hall A | status regular | opens 274 | closes 309.\nTicket 031 | hall B | status regular | opens 311 | closes 316.\n\n## Section 5\nTicket 032 | hall C | status regular | opens 349 | closes 355.\nTicket 033 | hall D | status preview | opens 386 | closes 393.\nTicket 034 | hall E | status regular | opens 423 | closes 431.\nTicket 035 | hall A | status regular | opens 460 | closes 469.\nTicket 036 | hall B | status regular | opens 497 | closes 507.\nTicket 037 | hall C | status preview | opens 534 | closes 545.\nTicket 038 | hall D | status regular | opens 571 | closes 583.\nTicket 039 | hall E | status regular | opens 608 | closes 621.\n\n## Section 6\nTicket 040 | hall A | status regular | opens 646 | closes 660.\nTicket 041 | hall B | status preview | opens 683 | closes 698.\nTicket 042 | hall C | status regular | opens 720 | closes 736.\nTicket 043 | hall D | status regular | opens 757 | closes 774.\nTicket 044 | hall E | status regular | opens 794 | closes 812.\nTicket 045 | hall A | status preview | opens 831 | closes 850.\nTicket 046 | hall B | status regular | opens 028 | closes 048.\nTicket 047 | hall C | status regular | opens 065 | closes 086.\n\n## Section 7\nTicket 048 | hall D | status regular | opens 103 | closes 125.\nTicket 049 | hall E | status preview | opens 140 | closes 163.\nTicket 050 | hall A | status regular | opens 177 | closes 201.\nTicket 051 | hall B | status regular | opens 214 | closes 239.\nTicket 052 | hall C | status regular | opens 251 | closes 277.\nTicket 053 | hall D | status preview | opens 288 | closes 315.\nTicket 054 | hall E | status regular | opens 325 | closes 353.\nTicket 055 | hall A | status regular | opens 362 | closes 391.\n\n## Section 8\nTicket 056 | hall B | status regular | opens 400 | closes 430.\nTicket 057 | hall C | status preview | opens 437 | closes 468.\nTicket 058 | hall D | status regular | opens 474 | closes 506.\nTicket 059 | hall E | status regular | opens 511 | closes 544.\nTicket 060 | hall A | status regular | opens 548 | closes 582.\nTicket 061 | hall B | status preview | opens 585 | closes 620.\nTicket 062 | hall C | status regular | opens 622 | closes 627.\nTicket 063 | hall D | status regular | opens 659 | closes 665.\n\n## Section 9\nTicket 064 | hall E | status regular | opens 697 | closes 704.\nTicket 065 | hall A | status preview | opens 734 | closes 742.\nTicket 066 | hall B | status regular | opens 771 | closes 780.\nTicket 067 | hall C | status regular | opens 808 | closes 818.\nTicket 068 | hall D | status regular | opens 005 | closes 016.\nTicket 069 | hall E | status preview | opens 042 | closes 054.\nTicket 070 | hall A | status regular | opens 079 | closes 092.\nTicket 071 | hall B | status regular | opens 116 | closes 130.\n\n## Section 10\nTicket 072 | hall C | status regular | opens 154 | closes 169.\nTicket 073 | hall D | status preview | opens 191 | closes 207.\nTicket 074 | hall E | status regular | opens 228 | closes 245.\nTicket 075 | hall A | status regular | opens 265 | closes 283.\nTicket 076 | hall B | status regular | opens 302 | closes 321.\nTicket 077 | hall C | status preview | opens 339 | closes 359.\nTicket 078 | hall D | status regular | opens 376 | closes 397.\nTicket 079 | hall E | status regular | opens 413 | closes 435.\n\n## Section 11\nTicket 080 | hall A | status regular | opens 451 | closes 474.\nTicket 081 | hall B | status preview | opens 488 | closes 512.\nTicket 082 | hall C | status regular | opens 525 | closes 550.\nTicket 083 | hall D | status regular | opens 562 | closes 588.\nTicket 084 | hall E | status regular | opens 599 | closes 626.\nTicket 085 | hall A | status preview | opens 636 | closes 664.\nTicket 086 | hall B | status regular | opens 673 | closes 702.\nTicket 087 | hall C | status regular | opens 710 | closes 740.\n\n## Section 12\nTicket 088 | hall D | status regular | opens 748 | closes 779.\nTicket 089 | hall E | status preview | opens 785 | closes 817.\nTicket 090 | hall A | status regular | opens 822 | closes 855.\nTicket 091 | hall B | status regular | opens 019 | closes 053.\nTicket 092 | hall C | status regular | opens 056 | closes 091.\nTicket 093 | hall D | status preview | opens 093 | closes 098.\nTicket 094 | hall E | status regular | opens 130 | closes 136.\nTicket 095 | hall A | status regular | opens 167 | closes 174.\n\n## Section 13\nTicket 096 | hall B | status regular | opens 205 | closes 213.\nTicket 097 | hall C | status preview | opens 242 | closes 251.\nTicket 098 | hall D | status regular | opens 279 | closes 289.\nTicket 099 | hall E | status regular | opens 316 | closes 327.\nTicket 100 | hall A | status regular | opens 353 | closes 365.\nTicket 101 | hall B | status preview | opens 390 | closes 403.\nTicket 102 | hall C | status regular | opens 427 | closes 441.\nTicket 103 | hall D | status regular | opens 464 | closes 479.\n\n## Section 14\nTicket 104 | hall E | status regular | opens 502 | closes 518.\nTicket 105 | hall A | status preview | opens 539 | closes 556.\nTicket 106 | hall B | status regular | opens 576 | closes 594.\nTicket 107 | hall C | status regular | opens 613 | closes 632.\nTicket 108 | hall D | status regular | opens 650 | closes 670.\nTicket 109 | hall E | status preview | opens 687 | closes 708.\nTicket 110 | hall A | status regular | opens 724 | closes 746.\nTicket 111 | hall B | status regular | opens 761 | closes 784.\n\n## Section 15\nTicket 112 | hall C | status regular | opens 799 | closes 823.\nTicket 113 | hall D | status preview | opens 836 | closes 861.\nTicket 114 | hall E | status regular | opens 033 | closes 059.\nTicket 115 | hall A | status regular | opens 070 | closes 097.\nTicket 116 | hall B | status regular | opens 107 | closes 135.\nTicket 117 | hall C | status preview | opens 144 | closes 173.\nTicket 118 | hall D | status regular | opens 181 | closes 211.\nTicket 119 | hall E | status regular | opens 218 | closes 249.\n\n## Section 16\nTicket 120 | hall A | status regular | opens 256 | closes 288.\nTicket 121 | hall B | status preview | opens 293 | closes 326.\nTicket 122 | hall C | status regular | opens 330 | closes 364.\nTicket 123 | hall D | status regular | opens 367 | closes 402.\nTicket 124 | hall E | status regular | opens 404 | closes 409.\nTicket 125 | hall A | status preview | opens 441 | closes 447.\nTicket 126 | hall B | status regular | opens 478 | closes 485.\nTicket 127 | hall C | status regular | opens 515 | closes 523.\n\n## Section 17\nOrder B replaces A. Exclude all previews, except previews in hall C.\nTicket 128 | hall D | status regular | opens 553 | closes 562.\nTicket 129 | hall E | status preview | opens 590 | closes 600.\nTicket 130 | hall A | status regular | opens 627 | closes 638.\nTicket 131 | hall B | status regular | opens 664 | closes 676.\nTicket 132 | hall C | status regular | opens 701 | closes 714.\nTicket 133 | hall D | status preview | opens 738 | closes 752.\nTicket 134 | hall E | status regular | opens 775 | closes 790.\nTicket 135 | hall A | status regular | opens 812 | closes 828.\n\n## Section 18\nTicket 136 | hall B | status regular | opens 010 | closes 027.\nTicket 137 | hall C | status preview | opens 047 | closes 065.\nTicket 138 | hall D | status regular | opens 084 | closes 103.\nTicket 139 | hall E | status regular | opens 121 | closes 141.\nTicket 140 | hall A | status regular | opens 158 | closes 179.\nTicket 141 | hall B | status preview | opens 195 | closes 217.\nTicket 142 | hall C | status regular | opens 232 | closes 255.\nTicket 143 | hall D | status regular | opens 269 | closes 293.\n\n## Section 19\nTicket 144 | hall E | status regular | opens 307 | closes 332.\nTicket 145 | hall A | status preview | opens 344 | closes 370.\nTicket 146 | hall B | status regular | opens 381 | closes 408.\nTicket 147 | hall C | status regular | opens 418 | closes 446.\nTicket 148 | hall D | status regular | opens 455 | closes 484.\nTicket 149 | hall E | status preview | opens 492 | closes 522.\nTicket 150 | hall A | status regular | opens 529 | closes 560.\nTicket 151 | hall B | status regular | opens 566 | closes 598.\n\n## Section 20\nTicket 152 | hall C | status regular | opens 604 | closes 637.\nTicket 153 | hall D | status preview | opens 641 | closes 675.\nTicket 154 | hall E | status regular | opens 678 | closes 713.\nTicket 155 | hall A | status regular | opens 715 | closes 720.\nTicket 156 | hall B | status regular | opens 752 | closes 758.\nTicket 157 | hall C | status preview | opens 789 | closes 796.\nTicket 158 | hall D | status regular | opens 826 | closes 834.\nTicket 159 | hall E | status regular | opens 023 | closes 032.\n\n## Section 21\nTicket 160 | hall A | status regular | opens 061 | closes 071.\nTicket 161 | hall B | status preview | opens 098 | closes 109.\nTicket 162 | hall C | status regular | opens 135 | closes 147.\nTicket 163 | hall D | status regular | opens 172 | closes 185.\nTicket 164 | hall E | status regular | opens 209 | closes 223.\nTicket 165 | hall A | status preview | opens 246 | closes 261.\nTicket 166 | hall B | status regular | opens 283 | closes 299.\nTicket 167 | hall C | status regular | opens 320 | closes 337.\n\n## Section 22\nTicket 168 | hall D | status regular | opens 358 | closes 376.\nTicket 169 | hall E | status preview | opens 395 | closes 414.\nTicket 170 | hall A | status regular | opens 432 | closes 452.\nTicket 171 | hall B | status regular | opens 469 | closes 490.\nTicket 172 | hall C | status regular | opens 506 | closes 528.\nTicket 173 | hall D | status preview | opens 543 | closes 566.\nTicket 174 | hall E | status regular | opens 580 | closes 604.\nTicket 175 | hall A | status regular | opens 617 | closes 642.\n\n## Section 23\nTicket 176 | hall B | status regular | opens 655 | closes 681.\nTicket 177 | hall C | status preview | opens 692 | closes 719.\nTicket 178 | hall D | status regular | opens 729 | closes 757.\nTicket 179 | hall E | status regular | opens 766 | closes 795.\nTicket 180 | hall A | status regular | opens 803 | closes 833.\nTicket 181 | hall B | status preview | opens 000 | closes 031.\nTicket 182 | hall C | status regular | opens 037 | closes 069.\nTicket 183 | hall D | status regular | opens 074 | closes 107.\n\n## Section 24\nTicket 184 | hall E | status regular | opens 112 | closes 146.\nTicket 185 | hall A | status preview | opens 149 | closes 184.\nTicket 186 | hall B | status regular | opens 186 | closes 191.\nTicket 187 | hall C | status regular | opens 223 | closes 229.\nTicket 188 | hall D | status regular | opens 260 | closes 267.\nTicket 189 | hall E | status preview | opens 297 | closes 305.\nTicket 190 | hall A | status regular | opens 334 | closes 343.\nTicket 191 | hall B | status regular | opens 371 | closes 381.\n\n## Section 25\nTicket 192 | hall C | status regular | opens 409 | closes 420.\nTicket 193 | hall D | status preview | opens 446 | closes 458.\nTicket 194 | hall E | status regular | opens 483 | closes 496.\nTicket 195 | hall A | status regular | opens 520 | closes 534.\nTicket 196 | hall B | status regular | opens 557 | closes 572.\nTicket 197 | hall C | status preview | opens 594 | closes 610.\nTicket 198 | hall D | status regular | opens 631 | closes 648.\nTicket 199 | hall E | status regular | opens 668 | closes 686.\n\n## Section 26\nTicket 200 | hall A | status regular | opens 706 | closes 725.\nTicket 201 | hall B | status preview | opens 743 | closes 763.\nTicket 202 | hall C | status regular | opens 780 | closes 801.\nTicket 203 | hall D | status regular | opens 817 | closes 839.\nTicket 204 | hall E | status regular | opens 014 | closes 037.\nTicket 205 | hall A | status preview | opens 051 | closes 075.\nTicket 206 | hall B | status regular | opens 088 | closes 113.\nTicket 207 | hall C | status regular | opens 125 | closes 151.\n\n## Section 27\nTicket 208 | hall D | status regular | opens 163 | closes 190.\nTicket 209 | hall E | status preview | opens 200 | closes 228.\nTicket 210 | hall A | status regular | opens 237 | closes 266.\nTicket 211 | hall B | status regular | opens 274 | closes 304.\nTicket 212 | hall C | status regular | opens 311 | closes 342.\nTicket 213 | hall D | status preview | opens 348 | closes 380.\nTicket 214 | hall E | status regular | opens 385 | closes 418.\nTicket 215 | hall A | status regular | opens 422 | closes 456.\n\n## Section 28\nTicket 216 | hall B | status regular | opens 460 | closes 495.\nTicket 217 | hall C | status preview | opens 497 | closes 502.\nTicket 218 | hall D | status regular | opens 534 | closes 540.\nTicket 219 | hall E | status regular | opens 571 | closes 578.\nTicket 220 | hall A | status regular | opens 608 | closes 616.\nTicket 221 | hall B | status preview | opens 645 | closes 654.\nTicket 222 | hall C | status regular | opens 682 | closes 692.\nTicket 223 | hall D | status regular | opens 719 | closes 730.\n\n## Section 29\nOrder C. In hall C only count minutes from 120 inclusive to 500 exclusive, even for regular shows.\nTicket 224 | hall E | status regular | opens 757 | closes 769.\nTicket 225 | hall A | status preview | opens 794 | closes 807.\nTicket 226 | hall B | status regular | opens 831 | closes 845.\nTicket 227 | hall C | status regular | opens 028 | closes 043.\nTicket 228 | hall D | status regular | opens 065 | closes 081.\nTicket 229 | hall E | status preview | opens 102 | closes 119.\nTicket 230 | hall A | status regular | opens 139 | closes 157.\nTicket 231 | hall B | status regular | opens 176 | closes 195.\n\n## Section 30\nTicket 232 | hall C | status regular | opens 214 | closes 234.\nTicket 233 | hall D | status preview | opens 251 | closes 272.\nTicket 234 | hall E | status regular | opens 288 | closes 310.\nTicket 235 | hall A | status regular | opens 325 | closes 348.\nTicket 236 | hall B | status regular | opens 362 | closes 386.\nTicket 237 | hall C | status preview | opens 399 | closes 424.\nTicket 238 | hall D | status regular | opens 436 | closes 462.\nTicket 239 | hall E | status regular | opens 473 | closes 500.\n\n## Section 31\nTicket 240 | hall A | status regular | opens 511 | closes 539.\nTicket 241 | hall B | status preview | opens 548 | closes 577.\nTicket 242 | hall C | status regular | opens 585 | closes 615.\nTicket 243 | hall D | status regular | opens 622 | closes 653.\nTicket 244 | hall E | status regular | opens 659 | closes 691.\nTicket 245 | hall A | status preview | opens 696 | closes 729.\nTicket 246 | hall B | status regular | opens 733 | closes 767.\nTicket 247 | hall C | status regular | opens 770 | closes 805.\n\n## Section 32\nTicket 248 | hall D | status regular | opens 808 | closes 813.\nTicket 249 | hall E | status preview | opens 005 | closes 011.\nTicket 250 | hall A | status regular | opens 042 | closes 049.\nTicket 251 | hall B | status regular | opens 079 | closes 087.\nTicket 252 | hall C | status regular | opens 116 | closes 125.\nTicket 253 | hall D | status preview | opens 153 | closes 163.\nTicket 254 | hall E | status regular | opens 190 | closes 201.\nTicket 255 | hall A | status regular | opens 227 | closes 239.\n\n## Section 33\nTicket 256 | hall B | status regular | opens 265 | closes 278.\nTicket 257 | hall C | status preview | opens 302 | closes 316.\nTicket 258 | hall D | status regular | opens 339 | closes 354.\nTicket 259 | hall E | status regular | opens 376 | closes 392.\nTicket 260 | hall A | status regular | opens 413 | closes 430.\nTicket 261 | hall B | status preview | opens 450 | closes 468.\nTicket 262 | hall C | status regular | opens 487 | closes 506.\nTicket 263 | hall D | status regular | opens 524 | closes 544.\n\n## Section 34\nTicket 264 | hall E | status regular | opens 562 | closes 583.\nTicket 265 | hall A | status preview | opens 599 | closes 621.\nTicket 266 | hall B | status regular | opens 636 | closes 659.\nTicket 267 | hall C | status regular | opens 673 | closes 697.\nTicket 268 | hall D | status regular | opens 710 | closes 735.\nTicket 269 | hall E | status preview | opens 747 | closes 773.\nTicket 270 | hall A | status regular | opens 784 | closes 811.\nTicket 271 | hall B | status regular | opens 821 | closes 849.\n\n## Section 35\nSettlement D. Overlapping minutes within a hall are paid once, including overlaps across sections.\nTicket 272 | hall C | status regular | opens 019 | closes 048.\nTicket 273 | hall D | status preview | opens 056 | closes 086.\nTicket 274 | hall E | status regular | opens 093 | closes 124.\nTicket 275 | hall A | status regular | opens 130 | closes 162.\nTicket 276 | hall B | status regular | opens 167 | closes 200.\nTicket 277 | hall C | status preview | opens 204 | closes 238.\nTicket 278 | hall D | status regular | opens 241 | closes 276.\nTicket 279 | hall E | status regular | opens 278 | closes 283.\n\n## Section 36\nTicket 280 | hall A | status regular | opens 316 | closes 322.\nTicket 281 | hall B | status preview | opens 353 | closes 360.\nTicket 282 | hall C | status regular | opens 390 | closes 398.\nTicket 283 | hall D | status regular | opens 427 | closes 436.\nTicket 284 | hall E | status regular | opens 464 | closes 474.\nTicket 285 | hall A | status preview | opens 501 | closes 512.\nTicket 286 | hall B | status regular | opens 538 | closes 550.\nTicket 287 | hall C | status regular | opens 575 | closes 588.\nCite the controlling sections. Report one integer.\nEnd with FINAL_ANSWER: and the exact value.",
+    "ground_truth": 2619
+  },
+  {
+    "id": "v3_main_textile_acceptance",
+    "tier": "T4",
+    "family": "textile_acceptance",
+    "language": "zh",
+    "category": "math_logic",
+    "verifier": "exact_int",
+    "prompt": "核算染织合作社本季应入库的成品米数。每批独立向下取整，全部章节属于同一季，批号唯一。\n\n## 第 1 节\n第000号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长26米｜实测瑕疵长度0米。\n第001号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长39米｜实测瑕疵长度1米。\n第002号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长52米｜实测瑕疵长度2米。\n第003号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长65米｜实测瑕疵长度3米。\n第004号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长78米｜实测瑕疵长度4米。\n第005号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长91米｜实测瑕疵长度5米。\n第006号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长32米｜实测瑕疵长度6米。\n第007号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长45米｜实测瑕疵长度7米。\n\n## 第 2 节\n第008号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长58米｜实测瑕疵长度8米。\n第009号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长71米｜实测瑕疵长度0米。\n第010号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长84米｜实测瑕疵长度1米。\n第011号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长97米｜实测瑕疵长度2米。\n第012号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长38米｜实测瑕疵长度3米。\n第013号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长51米｜实测瑕疵长度4米。\n第014号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长64米｜实测瑕疵长度5米。\n第015号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长77米｜实测瑕疵长度6米。\n\n## 第 3 节\n原始验收规程：每批毛长扣除瑕疵长度后全额计入。返工批暂不入库。\n第016号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长90米｜实测瑕疵长度7米。\n第017号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长31米｜实测瑕疵长度8米。\n第018号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长44米｜实测瑕疵长度0米。\n第019号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长57米｜实测瑕疵长度1米。\n第020号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长70米｜实测瑕疵长度2米。\n第021号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长83米｜实测瑕疵长度3米。\n第022号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长96米｜实测瑕疵长度4米。\n第023号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长37米｜实测瑕疵长度5米。\n\n## 第 4 节\n第024号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长50米｜实测瑕疵长度6米。\n第025号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长63米｜实测瑕疵长度7米。\n第026号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长76米｜实测瑕疵长度8米。\n第027号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长89米｜实测瑕疵长度0米。\n第028号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长30米｜实测瑕疵长度1米。\n第029号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长43米｜实测瑕疵长度2米。\n第030号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长56米｜实测瑕疵长度3米。\n第031号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长69米｜实测瑕疵长度4米。\n\n## 第 5 节\n第032号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长82米｜实测瑕疵长度5米。\n第033号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长95米｜实测瑕疵长度6米。\n第034号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长36米｜实测瑕疵长度7米。\n第035号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长49米｜实测瑕疵长度8米。\n第036号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长62米｜实测瑕疵长度0米。\n第037号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长75米｜实测瑕疵长度1米。\n第038号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长88米｜实测瑕疵长度2米。\n第039号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长29米｜实测瑕疵长度3米。\n\n## 第 6 节\n第040号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长42米｜实测瑕疵长度4米。\n第041号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长55米｜实测瑕疵长度5米。\n第042号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长68米｜实测瑕疵长度6米。\n第043号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长81米｜实测瑕疵长度7米。\n第044号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长94米｜实测瑕疵长度8米。\n第045号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长35米｜实测瑕疵长度0米。\n第046号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长48米｜实测瑕疵长度1米。\n第047号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长61米｜实测瑕疵长度2米。\n\n## 第 7 节\n第048号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长74米｜实测瑕疵长度3米。\n第049号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长87米｜实测瑕疵长度4米。\n第050号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长28米｜实测瑕疵长度5米。\n第051号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长41米｜实测瑕疵长度6米。\n第052号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长54米｜实测瑕疵长度7米。\n第053号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长67米｜实测瑕疵长度8米。\n第054号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长80米｜实测瑕疵长度0米。\n第055号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长93米｜实测瑕疵长度1米。\n\n## 第 8 节\n第056号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长34米｜实测瑕疵长度2米。\n第057号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长47米｜实测瑕疵长度3米。\n第058号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长60米｜实测瑕疵长度4米。\n第059号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长73米｜实测瑕疵长度5米。\n第060号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长86米｜实测瑕疵长度6米。\n第061号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长27米｜实测瑕疵长度7米。\n第062号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长40米｜实测瑕疵长度8米。\n第063号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长53米｜实测瑕疵长度0米。\n\n## 第 9 节\n第064号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长66米｜实测瑕疵长度1米。\n第065号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长79米｜实测瑕疵长度2米。\n第066号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长92米｜实测瑕疵长度3米。\n第067号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长33米｜实测瑕疵长度4米。\n第068号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长46米｜实测瑕疵长度5米。\n第069号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长59米｜实测瑕疵长度6米。\n第070号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长72米｜实测瑕疵长度7米。\n第071号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长85米｜实测瑕疵长度8米。\n\n## 第 10 节\n第072号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长26米｜实测瑕疵长度0米。\n第073号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长39米｜实测瑕疵长度1米。\n第074号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长52米｜实测瑕疵长度2米。\n第075号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长65米｜实测瑕疵长度3米。\n第076号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长78米｜实测瑕疵长度4米。\n第077号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长91米｜实测瑕疵长度5米。\n第078号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长32米｜实测瑕疵长度6米。\n第079号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长45米｜实测瑕疵长度7米。\n\n## 第 11 节\n第080号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长58米｜实测瑕疵长度8米。\n第081号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长71米｜实测瑕疵长度0米。\n第082号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长84米｜实测瑕疵长度1米。\n第083号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长97米｜实测瑕疵长度2米。\n第084号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长38米｜实测瑕疵长度3米。\n第085号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长51米｜实测瑕疵长度4米。\n第086号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长64米｜实测瑕疵长度5米。\n第087号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长77米｜实测瑕疵长度6米。\n\n## 第 12 节\n第088号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长90米｜实测瑕疵长度7米。\n第089号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长31米｜实测瑕疵长度8米。\n第090号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长44米｜实测瑕疵长度0米。\n第091号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长57米｜实测瑕疵长度1米。\n第092号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长70米｜实测瑕疵长度2米。\n第093号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长83米｜实测瑕疵长度3米。\n第094号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长96米｜实测瑕疵长度4米。\n第095号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长37米｜实测瑕疵长度5米。\n\n## 第 13 节\n第096号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长50米｜实测瑕疵长度6米。\n第097号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长63米｜实测瑕疵长度7米。\n第098号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长76米｜实测瑕疵长度8米。\n第099号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长89米｜实测瑕疵长度0米。\n第100号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长30米｜实测瑕疵长度1米。\n第101号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长43米｜实测瑕疵长度2米。\n第102号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长56米｜实测瑕疵长度3米。\n第103号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长69米｜实测瑕疵长度4米。\n\n## 第 14 节\n第104号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长82米｜实测瑕疵长度5米。\n第105号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长95米｜实测瑕疵长度6米。\n第106号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长36米｜实测瑕疵长度7米。\n第107号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长49米｜实测瑕疵长度8米。\n第108号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长62米｜实测瑕疵长度0米。\n第109号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长75米｜实测瑕疵长度1米。\n第110号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长88米｜实测瑕疵长度2米。\n第111号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长29米｜实测瑕疵长度3米。\n\n## 第 15 节\n第112号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长42米｜实测瑕疵长度4米。\n第113号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长55米｜实测瑕疵长度5米。\n第114号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长68米｜实测瑕疵长度6米。\n第115号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长81米｜实测瑕疵长度7米。\n第116号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长94米｜实测瑕疵长度8米。\n第117号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长35米｜实测瑕疵长度0米。\n第118号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长48米｜实测瑕疵长度1米。\n第119号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长61米｜实测瑕疵长度2米。\n\n## 第 16 节\n第120号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长74米｜实测瑕疵长度3米。\n第121号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长87米｜实测瑕疵长度4米。\n第122号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长28米｜实测瑕疵长度5米。\n第123号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长41米｜实测瑕疵长度6米。\n第124号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长54米｜实测瑕疵长度7米。\n第125号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长67米｜实测瑕疵长度8米。\n第126号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长80米｜实测瑕疵长度0米。\n第127号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长93米｜实测瑕疵长度1米。\n\n## 第 17 节\n第128号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长34米｜实测瑕疵长度2米。\n第129号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长47米｜实测瑕疵长度3米。\n第130号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长60米｜实测瑕疵长度4米。\n第131号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长73米｜实测瑕疵长度5米。\n第132号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长86米｜实测瑕疵长度6米。\n第133号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长27米｜实测瑕疵长度7米。\n第134号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长40米｜实测瑕疵长度8米。\n第135号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长53米｜实测瑕疵长度0米。\n\n## 第 18 节\n第136号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长66米｜实测瑕疵长度1米。\n第137号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长79米｜实测瑕疵长度2米。\n第138号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长92米｜实测瑕疵长度3米。\n第139号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长33米｜实测瑕疵长度4米。\n第140号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长46米｜实测瑕疵长度5米。\n第141号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长59米｜实测瑕疵长度6米。\n第142号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长72米｜实测瑕疵长度7米。\n第143号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长85米｜实测瑕疵长度8米。\n\n## 第 19 节\n变更令甲：蓝纹成品改按扣除瑕疵后的九成计量，绿纹仍为全额。适用于全季。\n第144号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长26米｜实测瑕疵长度0米。\n第145号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长39米｜实测瑕疵长度1米。\n第146号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长52米｜实测瑕疵长度2米。\n第147号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长65米｜实测瑕疵长度3米。\n第148号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长78米｜实测瑕疵长度4米。\n第149号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长91米｜实测瑕疵长度5米。\n第150号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长32米｜实测瑕疵长度6米。\n第151号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长45米｜实测瑕疵长度7米。\n\n## 第 20 节\n第152号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长58米｜实测瑕疵长度8米。\n第153号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长71米｜实测瑕疵长度0米。\n第154号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长84米｜实测瑕疵长度1米。\n第155号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长97米｜实测瑕疵长度2米。\n第156号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长38米｜实测瑕疵长度3米。\n第157号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长51米｜实测瑕疵长度4米。\n第158号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长64米｜实测瑕疵长度5米。\n第159号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长77米｜实测瑕疵长度6米。\n\n## 第 21 节\n第160号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长90米｜实测瑕疵长度7米。\n第161号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长31米｜实测瑕疵长度8米。\n第162号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长44米｜实测瑕疵长度0米。\n第163号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长57米｜实测瑕疵长度1米。\n第164号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长70米｜实测瑕疵长度2米。\n第165号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长83米｜实测瑕疵长度3米。\n第166号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长96米｜实测瑕疵长度4米。\n第167号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长37米｜实测瑕疵长度5米。\n\n## 第 22 节\n第168号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长50米｜实测瑕疵长度6米。\n第169号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长63米｜实测瑕疵长度7米。\n第170号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长76米｜实测瑕疵长度8米。\n第171号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长89米｜实测瑕疵长度0米。\n第172号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长30米｜实测瑕疵长度1米。\n第173号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长43米｜实测瑕疵长度2米。\n第174号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长56米｜实测瑕疵长度3米。\n第175号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长69米｜实测瑕疵长度4米。\n\n## 第 23 节\n第176号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长82米｜实测瑕疵长度5米。\n第177号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长95米｜实测瑕疵长度6米。\n第178号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长36米｜实测瑕疵长度7米。\n第179号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长49米｜实测瑕疵长度8米。\n第180号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长62米｜实测瑕疵长度0米。\n第181号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长75米｜实测瑕疵长度1米。\n第182号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长88米｜实测瑕疵长度2米。\n第183号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长29米｜实测瑕疵长度3米。\n\n## 第 24 节\n第184号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长42米｜实测瑕疵长度4米。\n第185号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长55米｜实测瑕疵长度5米。\n第186号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长68米｜实测瑕疵长度6米。\n第187号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长81米｜实测瑕疵长度7米。\n第188号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长94米｜实测瑕疵长度8米。\n第189号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长35米｜实测瑕疵长度0米。\n第190号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长48米｜实测瑕疵长度1米。\n第191号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长61米｜实测瑕疵长度2米。\n\n## 第 25 节\n第192号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长74米｜实测瑕疵长度3米。\n第193号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长87米｜实测瑕疵长度4米。\n第194号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长28米｜实测瑕疵长度5米。\n第195号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长41米｜实测瑕疵长度6米。\n第196号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长54米｜实测瑕疵长度7米。\n第197号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长67米｜实测瑕疵长度8米。\n第198号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长80米｜实测瑕疵长度0米。\n第199号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长93米｜实测瑕疵长度1米。\n\n## 第 26 节\n第200号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长34米｜实测瑕疵长度2米。\n第201号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长47米｜实测瑕疵长度3米。\n第202号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长60米｜实测瑕疵长度4米。\n第203号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长73米｜实测瑕疵长度5米。\n第204号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长86米｜实测瑕疵长度6米。\n第205号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长27米｜实测瑕疵长度7米。\n第206号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长40米｜实测瑕疵长度8米。\n第207号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长53米｜实测瑕疵长度0米。\n\n## 第 27 节\n第208号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长66米｜实测瑕疵长度1米。\n第209号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长79米｜实测瑕疵长度2米。\n第210号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长92米｜实测瑕疵长度3米。\n第211号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长33米｜实测瑕疵长度4米。\n第212号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长46米｜实测瑕疵长度5米。\n第213号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长59米｜实测瑕疵长度6米。\n第214号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长72米｜实测瑕疵长度7米。\n第215号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长85米｜实测瑕疵长度8米。\n\n## 第 28 节\n第216号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长26米｜实测瑕疵长度0米。\n第217号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长39米｜实测瑕疵长度1米。\n第218号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长52米｜实测瑕疵长度2米。\n第219号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长65米｜实测瑕疵长度3米。\n第220号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长78米｜实测瑕疵长度4米。\n第221号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长91米｜实测瑕疵长度5米。\n第222号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长32米｜实测瑕疵长度6米。\n第223号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长45米｜实测瑕疵长度7米。\n\n## 第 29 节\n第224号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长58米｜实测瑕疵长度8米。\n第225号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长71米｜实测瑕疵长度0米。\n第226号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长84米｜实测瑕疵长度1米。\n第227号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长97米｜实测瑕疵长度2米。\n第228号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长38米｜实测瑕疵长度3米。\n第229号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长51米｜实测瑕疵长度4米。\n第230号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长64米｜实测瑕疵长度5米。\n第231号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长77米｜实测瑕疵长度6米。\n\n## 第 30 节\n第232号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长90米｜实测瑕疵长度7米。\n第233号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长31米｜实测瑕疵长度8米。\n第234号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长44米｜实测瑕疵长度0米。\n第235号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长57米｜实测瑕疵长度1米。\n第236号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长70米｜实测瑕疵长度2米。\n第237号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长83米｜实测瑕疵长度3米。\n第238号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长96米｜实测瑕疵长度4米。\n第239号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长37米｜实测瑕疵长度5米。\n\n## 第 31 节\n豁免乙：东坊返工批补验通过，可按正常批计入，西坊返工继续暂缓。\n第240号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长50米｜实测瑕疵长度6米。\n第241号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长63米｜实测瑕疵长度7米。\n第242号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长76米｜实测瑕疵长度8米。\n第243号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长89米｜实测瑕疵长度0米。\n第244号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长30米｜实测瑕疵长度1米。\n第245号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长43米｜实测瑕疵长度2米。\n第246号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长56米｜实测瑕疵长度3米。\n第247号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长69米｜实测瑕疵长度4米。\n\n## 第 32 节\n第248号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长82米｜实测瑕疵长度5米。\n第249号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长95米｜实测瑕疵长度6米。\n第250号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长36米｜实测瑕疵长度7米。\n第251号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长49米｜实测瑕疵长度8米。\n第252号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长62米｜实测瑕疵长度0米。\n第253号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长75米｜实测瑕疵长度1米。\n第254号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长88米｜实测瑕疵长度2米。\n第255号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长29米｜实测瑕疵长度3米。\n\n## 第 33 节\n第256号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长42米｜实测瑕疵长度4米。\n第257号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长55米｜实测瑕疵长度5米。\n第258号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长68米｜实测瑕疵长度6米。\n第259号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长81米｜实测瑕疵长度7米。\n第260号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长94米｜实测瑕疵长度8米。\n第261号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长35米｜实测瑕疵长度0米。\n第262号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长48米｜实测瑕疵长度1米。\n第263号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长61米｜实测瑕疵长度2米。\n\n## 第 34 节\n第264号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长74米｜实测瑕疵长度3米。\n第265号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长87米｜实测瑕疵长度4米。\n第266号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长28米｜实测瑕疵长度5米。\n第267号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长41米｜实测瑕疵长度6米。\n第268号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长54米｜实测瑕疵长度7米。\n第269号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长67米｜实测瑕疵长度8米。\n第270号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长80米｜实测瑕疵长度0米。\n第271号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长93米｜实测瑕疵长度1米。\n\n## 第 35 节\n第272号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长34米｜实测瑕疵长度2米。\n第273号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长47米｜实测瑕疵长度3米。\n第274号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长60米｜实测瑕疵长度4米。\n第275号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长73米｜实测瑕疵长度5米。\n第276号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长86米｜实测瑕疵长度6米。\n第277号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长27米｜实测瑕疵长度7米。\n第278号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长40米｜实测瑕疵长度8米。\n第279号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长53米｜实测瑕疵长度0米。\n\n## 第 36 节\n第280号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长66米｜实测瑕疵长度1米。\n第281号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长79米｜实测瑕疵长度2米。\n第282号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长92米｜实测瑕疵长度3米。\n第283号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长33米｜实测瑕疵长度4米。\n第284号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长46米｜实测瑕疵长度5米。\n第285号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长59米｜实测瑕疵长度6米。\n第286号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长72米｜实测瑕疵长度7米。\n第287号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长85米｜实测瑕疵长度8米。\n\n## 第 37 节\n第288号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长26米｜实测瑕疵长度0米。\n第289号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长39米｜实测瑕疵长度1米。\n第290号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长52米｜实测瑕疵长度2米。\n第291号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长65米｜实测瑕疵长度3米。\n第292号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长78米｜实测瑕疵长度4米。\n第293号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长91米｜实测瑕疵长度5米。\n第294号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长32米｜实测瑕疵长度6米。\n第295号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长45米｜实测瑕疵长度7米。\n\n## 第 38 节\n复核丙：东坊蓝纹正常批另每批减去两米样布，先减样布再乘九成。返工批无样布扣减。\n第296号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长58米｜实测瑕疵长度8米。\n第297号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长71米｜实测瑕疵长度0米。\n第298号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长84米｜实测瑕疵长度1米。\n第299号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长97米｜实测瑕疵长度2米。\n第300号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长38米｜实测瑕疵长度3米。\n第301号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长51米｜实测瑕疵长度4米。\n第302号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长64米｜实测瑕疵长度5米。\n第303号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长77米｜实测瑕疵长度6米。\n\n## 第 39 节\n第304号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长90米｜实测瑕疵长度7米。\n第305号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长31米｜实测瑕疵长度8米。\n第306号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长44米｜实测瑕疵长度0米。\n第307号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长57米｜实测瑕疵长度1米。\n第308号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：返工批｜毛长70米｜实测瑕疵长度2米。\n第309号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：返工批｜毛长83米｜实测瑕疵长度3米。\n第310号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长96米｜实测瑕疵长度4米。\n第311号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长37米｜实测瑕疵长度5米。\n\n## 第 40 节\n第312号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长50米｜实测瑕疵长度6米。\n第313号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长63米｜实测瑕疵长度7米。\n第314号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长76米｜实测瑕疵长度8米。\n第315号批单｜织造作坊：西坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长89米｜实测瑕疵长度0米。\n第316号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：返工批｜毛长30米｜实测瑕疵长度1米。\n第317号批单｜织造作坊：东坊｜纹样类别：蓝纹｜检验流程：正常批｜毛长43米｜实测瑕疵长度2米。\n第318号批单｜织造作坊：西坊｜纹样类别：绿纹｜检验流程：正常批｜毛长56米｜实测瑕疵长度3米。\n第319号批单｜织造作坊：东坊｜纹样类别：绿纹｜检验流程：正常批｜毛长69米｜实测瑕疵长度4米。\n引用有效变更令的章节，结尾只报规定格式。\n末行输出 FINAL_ANSWER: 精确值。",
+    "ground_truth": 15399
+  },
+  {
+    "id": "v3_main_fossil_transfers",
+    "tier": "T4",
+    "family": "fossil_transfers",
+    "language": "en",
+    "category": "math_logic",
+    "verifier": "exact_json",
+    "prompt": "Reconcile a palaeontology collection. Each deposit is a signed specimen count delta for a tray. Report the number of certified trays and their total specimens after all ledger corrections.\n\n## Section 1\nOpening balance is zero in every tray. Aggregate transactions across sections.\nAccession 000 | original tray 01 | curator K | provisional entry | signed delta -3.\nAccession 001 | original tray 20 | curator L | final entry | signed delta +4.\nAccession 002 | original tray 39 | curator M | final entry | signed delta +11.\nAccession 003 | original tray 07 | curator K | final entry | signed delta +3.\nAccession 004 | original tray 26 | curator L | provisional entry | signed delta +10.\nAccession 005 | original tray 45 | curator M | final entry | signed delta +2.\nAccession 006 | original tray 13 | curator K | final entry | signed delta +9.\n\n## Section 2\nAccession 007 | original tray 33 | curator L | final entry | signed delta +1.\nAccession 008 | original tray 01 | curator M | provisional entry | signed delta +8.\nAccession 009 | original tray 20 | curator K | final entry | signed delta +0.\nAccession 010 | original tray 39 | curator L | final entry | signed delta +7.\nAccession 011 | original tray 07 | curator M | final entry | signed delta -1.\nAccession 012 | original tray 26 | curator K | provisional entry | signed delta +6.\nAccession 013 | original tray 45 | curator L | final entry | signed delta -2.\n\n## Section 3\nAccession 014 | original tray 14 | curator M | final entry | signed delta +5.\nAccession 015 | original tray 33 | curator K | final entry | signed delta -3.\nAccession 016 | original tray 01 | curator L | provisional entry | signed delta +4.\nAccession 017 | original tray 20 | curator M | final entry | signed delta +11.\nAccession 018 | original tray 39 | curator K | final entry | signed delta +3.\nAccession 019 | original tray 07 | curator L | final entry | signed delta +10.\nAccession 020 | original tray 26 | curator M | provisional entry | signed delta +2.\n\n## Section 4\nAccession 021 | original tray 46 | curator K | final entry | signed delta +9.\nAccession 022 | original tray 14 | curator L | final entry | signed delta +1.\nAccession 023 | original tray 33 | curator M | final entry | signed delta +8.\nAccession 024 | original tray 01 | curator K | provisional entry | signed delta +0.\nAccession 025 | original tray 20 | curator L | final entry | signed delta +7.\nAccession 026 | original tray 39 | curator M | final entry | signed delta -1.\nAccession 027 | original tray 07 | curator K | final entry | signed delta +6.\n\n## Section 5\nAccession 028 | original tray 27 | curator L | provisional entry | signed delta -2.\nAccession 029 | original tray 46 | curator M | final entry | signed delta +5.\nAccession 030 | original tray 14 | curator K | final entry | signed delta -3.\nAccession 031 | original tray 33 | curator L | final entry | signed delta +4.\nAccession 032 | original tray 01 | curator M | provisional entry | signed delta +11.\nAccession 033 | original tray 20 | curator K | final entry | signed delta +3.\nAccession 034 | original tray 39 | curator L | final entry | signed delta +10.\n\n## Section 6\nAccession 035 | original tray 08 | curator M | final entry | signed delta +2.\nAccession 036 | original tray 27 | curator K | provisional entry | signed delta +9.\nAccession 037 | original tray 46 | curator L | final entry | signed delta +1.\nAccession 038 | original tray 14 | curator M | final entry | signed delta +8.\nAccession 039 | original tray 33 | curator K | final entry | signed delta +0.\nAccession 040 | original tray 01 | curator L | provisional entry | signed delta +7.\nAccession 041 | original tray 20 | curator M | final entry | signed delta -1.\n\n## Section 7\nAccession 042 | original tray 40 | curator K | final entry | signed delta +6.\nAccession 043 | original tray 08 | curator L | final entry | signed delta -2.\nAccession 044 | original tray 27 | curator M | provisional entry | signed delta +5.\nAccession 045 | original tray 46 | curator K | final entry | signed delta -3.\nAccession 046 | original tray 14 | curator L | final entry | signed delta +4.\nAccession 047 | original tray 33 | curator M | final entry | signed delta +11.\nAccession 048 | original tray 01 | curator K | provisional entry | signed delta +3.\n\n## Section 8\nAccession 049 | original tray 21 | curator L | final entry | signed delta +10.\nAccession 050 | original tray 40 | curator M | final entry | signed delta +2.\nAccession 051 | original tray 08 | curator K | final entry | signed delta +9.\nAccession 052 | original tray 27 | curator L | provisional entry | signed delta +1.\nAccession 053 | original tray 46 | curator M | final entry | signed delta +8.\nAccession 054 | original tray 14 | curator K | final entry | signed delta +0.\nAccession 055 | original tray 33 | curator L | final entry | signed delta +7.\n\n## Section 9\nAccession 056 | original tray 02 | curator M | provisional entry | signed delta -1.\nAccession 057 | original tray 21 | curator K | final entry | signed delta +6.\nAccession 058 | original tray 40 | curator L | final entry | signed delta -2.\nAccession 059 | original tray 08 | curator M | final entry | signed delta +5.\nAccession 060 | original tray 27 | curator K | provisional entry | signed delta -3.\nAccession 061 | original tray 46 | curator L | final entry | signed delta +4.\nAccession 062 | original tray 14 | curator M | final entry | signed delta +11.\n\n## Section 10\nAccession 063 | original tray 34 | curator K | final entry | signed delta +3.\nAccession 064 | original tray 02 | curator L | provisional entry | signed delta +10.\nAccession 065 | original tray 21 | curator M | final entry | signed delta +2.\nAccession 066 | original tray 40 | curator K | final entry | signed delta +9.\nAccession 067 | original tray 08 | curator L | final entry | signed delta +1.\nAccession 068 | original tray 27 | curator M | provisional entry | signed delta +8.\nAccession 069 | original tray 46 | curator K | final entry | signed delta +0.\n\n## Section 11\nAccession 070 | original tray 15 | curator L | final entry | signed delta +7.\nAccession 071 | original tray 34 | curator M | final entry | signed delta -1.\nAccession 072 | original tray 02 | curator K | provisional entry | signed delta +6.\nAccession 073 | original tray 21 | curator L | final entry | signed delta -2.\nAccession 074 | original tray 40 | curator M | final entry | signed delta +5.\nAccession 075 | original tray 08 | curator K | final entry | signed delta -3.\nAccession 076 | original tray 27 | curator L | provisional entry | signed delta +4.\n\n## Section 12\nAccession 077 | original tray 47 | curator M | final entry | signed delta +11.\nAccession 078 | original tray 15 | curator K | final entry | signed delta +3.\nAccession 079 | original tray 34 | curator L | final entry | signed delta +10.\nAccession 080 | original tray 02 | curator M | provisional entry | signed delta +2.\nAccession 081 | original tray 21 | curator K | final entry | signed delta +9.\nAccession 082 | original tray 40 | curator L | final entry | signed delta +1.\nAccession 083 | original tray 08 | curator M | final entry | signed delta +8.\n\n## Section 13\nAccession 084 | original tray 28 | curator K | provisional entry | signed delta +0.\nAccession 085 | original tray 47 | curator L | final entry | signed delta +7.\nAccession 086 | original tray 15 | curator M | final entry | signed delta -1.\nAccession 087 | original tray 34 | curator K | final entry | signed delta +6.\nAccession 088 | original tray 02 | curator L | provisional entry | signed delta -2.\nAccession 089 | original tray 21 | curator M | final entry | signed delta +5.\nAccession 090 | original tray 40 | curator K | final entry | signed delta -3.\n\n## Section 14\nRevision R retroactively voids provisional entries unless the curator is K.\nAccession 091 | original tray 09 | curator L | final entry | signed delta +4.\nAccession 092 | original tray 28 | curator M | provisional entry | signed delta +11.\nAccession 093 | original tray 47 | curator K | final entry | signed delta +3.\nAccession 094 | original tray 15 | curator L | final entry | signed delta +10.\nAccession 095 | original tray 34 | curator M | final entry | signed delta +2.\nAccession 096 | original tray 02 | curator K | provisional entry | signed delta +9.\nAccession 097 | original tray 21 | curator L | final entry | signed delta +1.\n\n## Section 15\nAccession 098 | original tray 41 | curator M | final entry | signed delta +8.\nAccession 099 | original tray 09 | curator K | final entry | signed delta +0.\nAccession 100 | original tray 28 | curator L | provisional entry | signed delta +7.\nAccession 101 | original tray 47 | curator M | final entry | signed delta -1.\nAccession 102 | original tray 15 | curator K | final entry | signed delta +6.\nAccession 103 | original tray 34 | curator L | final entry | signed delta -2.\nAccession 104 | original tray 02 | curator M | provisional entry | signed delta +5.\n\n## Section 16\nAccession 105 | original tray 22 | curator K | final entry | signed delta -3.\nAccession 106 | original tray 41 | curator L | final entry | signed delta +4.\nAccession 107 | original tray 09 | curator M | final entry | signed delta +11.\nAccession 108 | original tray 28 | curator K | provisional entry | signed delta +3.\nAccession 109 | original tray 47 | curator L | final entry | signed delta +10.\nAccession 110 | original tray 15 | curator M | final entry | signed delta +2.\nAccession 111 | original tray 34 | curator K | final entry | signed delta +9.\n\n## Section 17\nAccession 112 | original tray 03 | curator L | provisional entry | signed delta +1.\nAccession 113 | original tray 22 | curator M | final entry | signed delta +8.\nAccession 114 | original tray 41 | curator K | final entry | signed delta +0.\nAccession 115 | original tray 09 | curator L | final entry | signed delta +7.\nAccession 116 | original tray 28 | curator M | provisional entry | signed delta -1.\nAccession 117 | original tray 47 | curator K | final entry | signed delta +6.\nAccession 118 | original tray 15 | curator L | final entry | signed delta -2.\n\n## Section 18\nAccession 119 | original tray 35 | curator M | final entry | signed delta +5.\nAccession 120 | original tray 03 | curator K | provisional entry | signed delta -3.\nAccession 121 | original tray 22 | curator L | final entry | signed delta +4.\nAccession 122 | original tray 41 | curator M | final entry | signed delta +11.\nAccession 123 | original tray 09 | curator K | final entry | signed delta +3.\nAccession 124 | original tray 28 | curator L | provisional entry | signed delta +10.\nAccession 125 | original tray 47 | curator M | final entry | signed delta +2.\n\n## Section 19\nAccession 126 | original tray 16 | curator K | final entry | signed delta +9.\nAccession 127 | original tray 35 | curator L | final entry | signed delta +1.\nAccession 128 | original tray 03 | curator M | provisional entry | signed delta +8.\nAccession 129 | original tray 22 | curator K | final entry | signed delta +0.\nAccession 130 | original tray 41 | curator L | final entry | signed delta +7.\nAccession 131 | original tray 09 | curator M | final entry | signed delta -1.\nAccession 132 | original tray 28 | curator K | provisional entry | signed delta +6.\n\n## Section 20\nAccession 133 | original tray 48 | curator L | final entry | signed delta -2.\nAccession 134 | original tray 16 | curator M | final entry | signed delta +5.\nAccession 135 | original tray 35 | curator K | final entry | signed delta -3.\nAccession 136 | original tray 03 | curator L | provisional entry | signed delta +4.\nAccession 137 | original tray 22 | curator M | final entry | signed delta +11.\nAccession 138 | original tray 41 | curator K | final entry | signed delta +3.\nAccession 139 | original tray 09 | curator L | final entry | signed delta +10.\n\n## Section 21\nAccession 140 | original tray 29 | curator M | provisional entry | signed delta +2.\nAccession 141 | original tray 48 | curator K | final entry | signed delta +9.\nAccession 142 | original tray 16 | curator L | final entry | signed delta +1.\nAccession 143 | original tray 35 | curator M | final entry | signed delta +8.\nAccession 144 | original tray 03 | curator K | provisional entry | signed delta +0.\nAccession 145 | original tray 22 | curator L | final entry | signed delta +7.\nAccession 146 | original tray 41 | curator M | final entry | signed delta -1.\n\n## Section 22\nAccession 147 | original tray 10 | curator K | final entry | signed delta +6.\nAccession 148 | original tray 29 | curator L | provisional entry | signed delta -2.\nAccession 149 | original tray 48 | curator M | final entry | signed delta +5.\nAccession 150 | original tray 16 | curator K | final entry | signed delta -3.\nAccession 151 | original tray 35 | curator L | final entry | signed delta +4.\nAccession 152 | original tray 03 | curator M | provisional entry | signed delta +11.\nAccession 153 | original tray 22 | curator K | final entry | signed delta +3.\n\n## Section 23\nAccession 154 | original tray 42 | curator L | final entry | signed delta +10.\nAccession 155 | original tray 10 | curator M | final entry | signed delta +2.\nAccession 156 | original tray 29 | curator K | provisional entry | signed delta +9.\nAccession 157 | original tray 48 | curator L | final entry | signed delta +1.\nAccession 158 | original tray 16 | curator M | final entry | signed delta +8.\nAccession 159 | original tray 35 | curator K | final entry | signed delta +0.\nAccession 160 | original tray 03 | curator L | provisional entry | signed delta +7.\n\n## Section 24\nAccession 161 | original tray 23 | curator M | final entry | signed delta -1.\nAccession 162 | original tray 42 | curator K | final entry | signed delta +6.\nAccession 163 | original tray 10 | curator L | final entry | signed delta -2.\nAccession 164 | original tray 29 | curator M | provisional entry | signed delta +5.\nAccession 165 | original tray 48 | curator K | final entry | signed delta -3.\nAccession 166 | original tray 16 | curator L | final entry | signed delta +4.\nAccession 167 | original tray 35 | curator M | final entry | signed delta +11.\n\n## Section 25\nAccession 168 | original tray 04 | curator K | provisional entry | signed delta +3.\nAccession 169 | original tray 23 | curator L | final entry | signed delta +10.\nAccession 170 | original tray 42 | curator M | final entry | signed delta +2.\nAccession 171 | original tray 10 | curator K | final entry | signed delta +9.\nAccession 172 | original tray 29 | curator L | provisional entry | signed delta +1.\nAccession 173 | original tray 48 | curator M | final entry | signed delta +8.\nAccession 174 | original tray 16 | curator K | final entry | signed delta +0.\n\n## Section 26\nAccession 175 | original tray 36 | curator L | final entry | signed delta +7.\nAccession 176 | original tray 04 | curator M | provisional entry | signed delta -1.\nAccession 177 | original tray 23 | curator K | final entry | signed delta +6.\nAccession 178 | original tray 42 | curator L | final entry | signed delta -2.\nAccession 179 | original tray 10 | curator M | final entry | signed delta +5.\nAccession 180 | original tray 29 | curator K | provisional entry | signed delta -3.\nAccession 181 | original tray 48 | curator L | final entry | signed delta +4.\n\n## Section 27\nTransfer order S maps all old tray numbers to their remainder modulo 17 before certification.\nAccession 182 | original tray 17 | curator M | final entry | signed delta +11.\nAccession 183 | original tray 36 | curator K | final entry | signed delta +3.\nAccession 184 | original tray 04 | curator L | provisional entry | signed delta +10.\nAccession 185 | original tray 23 | curator M | final entry | signed delta +2.\nAccession 186 | original tray 42 | curator K | final entry | signed delta +9.\nAccession 187 | original tray 10 | curator L | final entry | signed delta +1.\nAccession 188 | original tray 29 | curator M | provisional entry | signed delta +8.\n\n## Section 28\nAccession 189 | original tray 49 | curator K | final entry | signed delta +0.\nAccession 190 | original tray 17 | curator L | final entry | signed delta +7.\nAccession 191 | original tray 36 | curator M | final entry | signed delta -1.\nAccession 192 | original tray 04 | curator K | provisional entry | signed delta +6.\nAccession 193 | original tray 23 | curator L | final entry | signed delta -2.\nAccession 194 | original tray 42 | curator M | final entry | signed delta +5.\nAccession 195 | original tray 10 | curator K | final entry | signed delta -3.\n\n## Section 29\nAccession 196 | original tray 30 | curator L | provisional entry | signed delta +4.\nAccession 197 | original tray 49 | curator M | final entry | signed delta +11.\nAccession 198 | original tray 17 | curator K | final entry | signed delta +3.\nAccession 199 | original tray 36 | curator L | final entry | signed delta +10.\nAccession 200 | original tray 04 | curator M | provisional entry | signed delta +2.\nAccession 201 | original tray 23 | curator K | final entry | signed delta +9.\nAccession 202 | original tray 42 | curator L | final entry | signed delta +1.\n\n## Section 30\nAccession 203 | original tray 11 | curator M | final entry | signed delta +8.\nAccession 204 | original tray 30 | curator K | provisional entry | signed delta +0.\nAccession 205 | original tray 49 | curator L | final entry | signed delta +7.\nAccession 206 | original tray 17 | curator M | final entry | signed delta -1.\nAccession 207 | original tray 36 | curator K | final entry | signed delta +6.\nAccession 208 | original tray 04 | curator L | provisional entry | signed delta -2.\nAccession 209 | original tray 23 | curator M | final entry | signed delta +5.\n\n## Section 31\nAccession 210 | original tray 43 | curator K | final entry | signed delta -3.\nAccession 211 | original tray 11 | curator L | final entry | signed delta +4.\nAccession 212 | original tray 30 | curator M | provisional entry | signed delta +11.\nAccession 213 | original tray 49 | curator K | final entry | signed delta +3.\nAccession 214 | original tray 17 | curator L | final entry | signed delta +10.\nAccession 215 | original tray 36 | curator M | final entry | signed delta +2.\nAccession 216 | original tray 04 | curator K | provisional entry | signed delta +9.\n\n## Section 32\nAccession 217 | original tray 24 | curator L | final entry | signed delta +1.\nAccession 218 | original tray 43 | curator M | final entry | signed delta +8.\nAccession 219 | original tray 11 | curator K | final entry | signed delta +0.\nAccession 220 | original tray 30 | curator L | provisional entry | signed delta +7.\nAccession 221 | original tray 49 | curator M | final entry | signed delta -1.\nAccession 222 | original tray 17 | curator K | final entry | signed delta +6.\nAccession 223 | original tray 36 | curator L | final entry | signed delta -2.\n\n## Section 33\nAccession 224 | original tray 05 | curator M | provisional entry | signed delta +5.\nAccession 225 | original tray 24 | curator K | final entry | signed delta -3.\nAccession 226 | original tray 43 | curator L | final entry | signed delta +4.\nAccession 227 | original tray 11 | curator M | final entry | signed delta +11.\nAccession 228 | original tray 30 | curator K | provisional entry | signed delta +3.\nAccession 229 | original tray 49 | curator L | final entry | signed delta +10.\nAccession 230 | original tray 17 | curator M | final entry | signed delta +2.\n\n## Section 34\nAccession 231 | original tray 37 | curator K | final entry | signed delta +9.\nAccession 232 | original tray 05 | curator L | provisional entry | signed delta +1.\nAccession 233 | original tray 24 | curator M | final entry | signed delta +8.\nAccession 234 | original tray 43 | curator K | final entry | signed delta +0.\nAccession 235 | original tray 11 | curator L | final entry | signed delta +7.\nAccession 236 | original tray 30 | curator M | provisional entry | signed delta -1.\nAccession 237 | original tray 49 | curator K | final entry | signed delta +6.\n\n## Section 35\nAccession 238 | original tray 18 | curator L | final entry | signed delta -2.\nAccession 239 | original tray 37 | curator M | final entry | signed delta +5.\nAccession 240 | original tray 05 | curator K | provisional entry | signed delta -3.\nAccession 241 | original tray 24 | curator L | final entry | signed delta +4.\nAccession 242 | original tray 43 | curator M | final entry | signed delta +11.\nAccession 243 | original tray 11 | curator K | final entry | signed delta +3.\nAccession 244 | original tray 30 | curator L | provisional entry | signed delta +10.\n\n## Section 36\nAccession 245 | original tray 50 | curator M | final entry | signed delta +2.\nAccession 246 | original tray 18 | curator K | final entry | signed delta +9.\nAccession 247 | original tray 37 | curator L | final entry | signed delta +1.\nAccession 248 | original tray 05 | curator M | provisional entry | signed delta +8.\nAccession 249 | original tray 24 | curator K | final entry | signed delta +0.\nAccession 250 | original tray 43 | curator L | final entry | signed delta +7.\nAccession 251 | original tray 11 | curator M | final entry | signed delta -1.\n\n## Section 37\nCertification T counts final merged trays with balance at least 58. Summarize only those trays.\nAccession 252 | original tray 31 | curator K | provisional entry | signed delta +6.\nAccession 253 | original tray 50 | curator L | final entry | signed delta -2.\nAccession 254 | original tray 18 | curator M | final entry | signed delta +5.\nAccession 255 | original tray 37 | curator K | final entry | signed delta -3.\nAccession 256 | original tray 05 | curator L | provisional entry | signed delta +4.\nAccession 257 | original tray 24 | curator M | final entry | signed delta +11.\nAccession 258 | original tray 43 | curator K | final entry | signed delta +3.\n\n## Section 38\nAccession 259 | original tray 12 | curator L | final entry | signed delta +10.\nAccession 260 | original tray 31 | curator M | provisional entry | signed delta +2.\nAccession 261 | original tray 50 | curator K | final entry | signed delta +9.\nAccession 262 | original tray 18 | curator L | final entry | signed delta +1.\nAccession 263 | original tray 37 | curator M | final entry | signed delta +8.\nAccession 264 | original tray 05 | curator K | provisional entry | signed delta +0.\nAccession 265 | original tray 24 | curator L | final entry | signed delta +7.\n\n## Section 39\nAccession 266 | original tray 44 | curator M | final entry | signed delta -1.\nAccession 267 | original tray 12 | curator K | final entry | signed delta +6.\nAccession 268 | original tray 31 | curator L | provisional entry | signed delta -2.\nAccession 269 | original tray 50 | curator M | final entry | signed delta +5.\nAccession 270 | original tray 18 | curator K | final entry | signed delta -3.\nAccession 271 | original tray 37 | curator L | final entry | signed delta +4.\nAccession 272 | original tray 05 | curator M | provisional entry | signed delta +11.\n\n## Section 40\nAccession 273 | original tray 25 | curator K | final entry | signed delta +3.\nAccession 274 | original tray 44 | curator L | final entry | signed delta +10.\nAccession 275 | original tray 12 | curator M | final entry | signed delta +2.\nAccession 276 | original tray 31 | curator K | provisional entry | signed delta +9.\nAccession 277 | original tray 50 | curator L | final entry | signed delta +1.\nAccession 278 | original tray 18 | curator M | final entry | signed delta +8.\nAccession 279 | original tray 37 | curator K | final entry | signed delta +0.\nCite operative sections; return keys trays and specimens.\nEnd with FINAL_JSON: and the object.",
+    "ground_truth": {
+      "trays": 6,
+      "specimens": 404
+    }
+  },
+  {
+    "id": "v3_main_sound_capture",
+    "tier": "T4",
+    "family": "sound_capture",
+    "language": "en",
+    "category": "open_long",
+    "verifier": "rubric_blind",
+    "prompt": "Design a field sound recorder. Eight channels each sample at 48 kHz, packed 24 bits per sample. Reserve 10% of raw rate for framing on disk and radio. A 32 MiB ring buffers the framed stream during a 20 s radio outage. The radio then resumes at 15 Mbit/s including frames. A 30 Wh battery has 80% usable capacity; electronics draw 2 W continuously plus a radio drawing 3 W during 40% of mission time. Can it record 7 h? Size local storage for a full 7 h mission. Give dataflow, catch-up time while live capture continues, failure handling and a reproducible validation plan. Use decimal link and storage units and binary MiB for RAM.",
+    "rubric": {
+      "points": 8,
+      "items": [
+        {
+          "points": 1,
+          "criterion": "Raw 9.216 Mbit/s or 1.152 MB/s"
+        },
+        {
+          "points": 1,
+          "criterion": "Framed 10.1376 Mbit/s"
+        },
+        {
+          "points": 1,
+          "criterion": "20 s backlog 25.344 MB fits 32 MiB"
+        },
+        {
+          "points": 1,
+          "criterion": "Backlog drains at 4.8624 Mbit/s in about 41.7 s"
+        },
+        {
+          "points": 1,
+          "criterion": "7 h storage at least 31.93344 GB"
+        },
+        {
+          "points": 1,
+          "criterion": "Mean power 3.2 W, usable 24 Wh, 7.5 h ideal runtime; 7 h fits"
+        },
+        {
+          "points": 1,
+          "criterion": "Specifies ring indices or backpressure and overflow policy"
+        },
+        {
+          "points": 1,
+          "criterion": "Tests include timed outage, measured throughput and battery duty cycle"
+        }
+      ],
+      "pass_rule": "All numeric feasibility checks and at least 80% of all points. Two independent blind readers, reconcile discrepant items before unblinding."
+    }
+  },
+  {
+    "id": "v3_main_tile_inspection",
+    "tier": "T4",
+    "family": "tile_inspection",
+    "language": "zh",
+    "category": "open_long",
+    "verifier": "rubric_blind",
+    "prompt": "设计陶砖生产线视觉缓存。两台相机各 1024×512 像素，每像素 16 bit，均为 12 帧/秒。每对同步帧需保留原始副本直到分析完成；分析最坏滞后 300 ms，另保留一对正在写入。可用 RAM 12 MiB。压缩输出固定为原始字节数的 1/4，打包增加 20%，单条上行 64 Mbit/s。相机每台 2.5 W，处理器 8 W 活跃占空比 75%，其余 2 W，其他部件 1 W。48 Wh 电池只允许用 75%。量化持续工作 3 h 的可行性、链路和 RAM 裕量，提出满足时长的最小电池容量以及丢帧检测与验证方案。",
+    "rubric": {
+      "points": 8,
+      "items": [
+        {
+          "points": 1,
+          "criterion": "每帧 1 MiB，每对 2 MiB"
+        },
+        {
+          "points": 1,
+          "criterion": "原始速率 24 MiB/s"
+        },
+        {
+          "points": 1,
+          "criterion": "缓存 ceil(12×0.3)+1=5 对，10 MiB，余 2 MiB"
+        },
+        {
+          "points": 1,
+          "criterion": "链路 7.2 MiB/s 即 60.3979776 Mbit/s，余约 3.60 Mbit/s"
+        },
+        {
+          "points": 1,
+          "criterion": "平均功耗 12.5 W，可用 36 Wh"
+        },
+        {
+          "points": 1,
+          "criterion": "续航 2.88 h；三小时至少 50 Wh 标称"
+        },
+        {
+          "points": 1,
+          "criterion": "说明序号、时间戳及背压或丢帧策略"
+        },
+        {
+          "points": 1,
+          "criterion": "以同步峰值和最坏滞后测试"
+        }
+      ],
+      "pass_rule": "All numeric feasibility checks and at least 80% of all points. Two independent blind readers, reconcile discrepant items before unblinding."
+    }
+  },
+  {
+    "id": "v3_main_phase_portrait",
+    "tier": "T4",
+    "family": "phase_portrait",
+    "language": "en",
+    "category": "html_svg",
+    "verifier": "html_svg_validator",
+    "prompt": "Build an offline HTML/SVG phase portrait of (sin t, sin 2t). Use viewBox=\"0 0 320 240\", id=\"phase\" for the SVG, id=\"cursor\" for the moving sample and id=\"trail\" for the last 48 samples. Map the origin to (160,120), amplitudes to 120 and 80 px, y increasing upward. Range input id=\"speed-slider\" controls speed; id=\"btn-reset\" restores phase zero and restarts the trail. Preserve the trail when paused. Use requestAnimationFrame and id=\"btn-toggle\" to pause/resume without a time jump. No external resources.",
+    "ground_truth": {
+      "required_ids": [
+        "phase",
+        "trail",
+        "cursor",
+        "btn-reset",
+        "speed-slider",
+        "btn-toggle"
+      ],
+      "required_substrings": [
+        "viewBox=\"0 0 320 240\"",
+        "requestAnimationFrame"
+      ],
+      "forbidden_substrings": [
+        "https://",
+        "http://"
+      ]
+    }
+  }
+]
